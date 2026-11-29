@@ -1,0 +1,278 @@
+{
+  "data_sha256": "564f63c699a00aa15fc904922f9735f86d2e32be9e38a066583e1a663bc4c1c6",
+  "features": [
+    "rms_x",
+    "peak_x",
+    "p1x_x",
+    "p2x_x"
+  ],
+  "class_order": [
+    "normal",
+    "imbalance",
+    "loose"
+  ],
+  "seed": 339,
+  "temporal_test_start": "2026-04-13T00:00:00Z",
+  "splits": {
+    "temporal": {
+      "train_rows": 18144,
+      "test_rows": 7776,
+      "group_overlap": 0,
+      "baseline": {
+        "tree": {
+          "macro_f1": 0.3556826620072593,
+          "confusion_matrix": [
+            [
+              3180,
+              1336,
+              1184
+            ],
+            [
+              122,
+              748,
+              126
+            ],
+            [
+              0,
+              1079,
+              1
+            ]
+          ],
+          "class_f1": [
+            0.7065096645189958,
+            0.3597018514065881,
+            0.000836470096194061
+          ]
+        },
+        "always_normal": {
+          "macro_f1": 0.2819827842089641,
+          "confusion_matrix": [
+            [
+              5700,
+              0,
+              0
+            ],
+            [
+              996,
+              0,
+              0
+            ],
+            [
+              1080,
+              0,
+              0
+            ]
+          ],
+          "class_f1": [
+            0.8459483526268923,
+            0.0,
+            0.0
+          ]
+        },
+        "class_support": {
+          "normal": 5700,
+          "imbalance": 996,
+          "loose": 1080
+        }
+      },
+      "fft": {
+        "tree": {
+          "macro_f1": 0.7591499608423176,
+          "confusion_matrix": [
+            [
+              4255,
+              1439,
+              6
+            ],
+            [
+              224,
+              732,
+              40
+            ],
+            [
+              0,
+              0,
+              1080
+            ]
+          ],
+          "class_f1": [
+            0.8360349739660085,
+            0.4622671297758131,
+            0.9791477787851315
+          ]
+        },
+        "always_normal": {
+          "macro_f1": 0.2819827842089641,
+          "confusion_matrix": [
+            [
+              5700,
+              0,
+              0
+            ],
+            [
+              996,
+              0,
+              0
+            ],
+            [
+              1080,
+              0,
+              0
+            ]
+          ],
+          "class_f1": [
+            0.8459483526268923,
+            0.0,
+            0.0
+          ]
+        },
+        "class_support": {
+          "normal": 5700,
+          "imbalance": 996,
+          "loose": 1080
+        }
+      },
+      "baseline_depth": 3,
+      "fft_depth": 3,
+      "host_matches": 7794,
+      "host_vectors": 7794
+    },
+    "random_grouped": {
+      "train_rows": 18144,
+      "test_rows": 7776,
+      "group_overlap": 0,
+      "baseline": {
+        "tree": {
+          "macro_f1": 0.5330906335590133,
+          "confusion_matrix": [
+            [
+              6053,
+              7,
+              3
+            ],
+            [
+              564,
+              162,
+              54
+            ],
+            [
+              672,
+              40,
+              221
+            ]
+          ],
+          "class_f1": [
+            0.9066806470940683,
+            0.3276036400404449,
+            0.36498761354252685
+          ]
+        },
+        "always_normal": {
+          "macro_f1": 0.2920731266710022,
+          "confusion_matrix": [
+            [
+              6063,
+              0,
+              0
+            ],
+            [
+              780,
+              0,
+              0
+            ],
+            [
+              933,
+              0,
+              0
+            ]
+          ],
+          "class_f1": [
+            0.8762193800130067,
+            0.0,
+            0.0
+          ]
+        },
+        "class_support": {
+          "normal": 6063,
+          "imbalance": 780,
+          "loose": 933
+        }
+      },
+      "fft": {
+        "tree": {
+          "macro_f1": 0.7986446908659387,
+          "confusion_matrix": [
+            [
+              6048,
+              15,
+              0
+            ],
+            [
+              533,
+              238,
+              9
+            ],
+            [
+              27,
+              0,
+              906
+            ]
+          ],
+          "class_f1": [
+            0.9546207876252861,
+            0.46079380445304935,
+            0.9805194805194806
+          ]
+        },
+        "always_normal": {
+          "macro_f1": 0.2920731266710022,
+          "confusion_matrix": [
+            [
+              6063,
+              0,
+              0
+            ],
+            [
+              780,
+              0,
+              0
+            ],
+            [
+              933,
+              0,
+              0
+            ]
+          ],
+          "class_f1": [
+            0.8762193800130067,
+            0.0,
+            0.0
+          ]
+        },
+        "class_support": {
+          "normal": 6063,
+          "imbalance": 780,
+          "loose": 933
+        }
+      },
+      "baseline_depth": 3,
+      "fft_depth": 3,
+      "host_matches": 7794,
+      "host_vectors": 7794
+    }
+  },
+  "export": {
+    "model_sha256": "d1673bb99da5c06469ac78d1e1e60ef041a145aeb295ebead6221c4580753790",
+    "model_hash_method": "sha256 of canonical learned-tree JSON",
+    "export_sha256": "8817ec49eac24638ce4c6e0003a9d99184abca848fe07a0bd9b7f2fc75dd9b67",
+    "threshold_significant_digits": 17,
+    "input_dtype": "float32",
+    "comparison_dtype": "double",
+    "class_ids": {
+      "normal": 0,
+      "imbalance": 1,
+      "loose": 2
+    }
+  },
+  "simulator_vectors": 6018
+}

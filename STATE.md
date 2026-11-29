@@ -117,8 +117,9 @@ complete 60 device seconds per mode and browser evidence without mixing firmware
 - [ ] rehearse explanation/live modification.
 ### Nhat — ML/FFT
 - [x] Verify GitHub handle through the GitHub API.
-- [ ] Accept the repository write invitation.
-- [ ] Obtain official TH5 data, train/evaluate/export, record actual ESP32 parity, evaluate FFT.
+- [x] Accept the repository write invitation.
+- [x] Adapt the ML/FFT pipeline and cleared-output notebook on `nhat/ml-baseline` (`ml/export_tree.py` Windows/Linux host parity & optional leaf pruning, `class_weight` support, updated docs/AI log) and pass ML unit tests + synthetic pipeline locally.
+- [ ] Obtain `TH5_HocMay.zip` locally, reproduce `ml.th5`/`ml.th5_fft` and ESP32 parity, and open/merge the ML PR.
 ### Dat — Firmware/Wokwi
 - [x] Verify GitHub handle through the GitHub API.
 - [ ] Accept the repository write invitation.
