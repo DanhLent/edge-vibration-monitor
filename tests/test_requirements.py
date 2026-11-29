@@ -14,8 +14,12 @@ class RequirementTests(unittest.TestCase):
         self.assertLess(len((ROOT / "AGENTS.md").read_text().splitlines()), 60)
         for path in re.findall(r"docs/[A-Za-z0-9_/-]+\.md", (ROOT / "AGENTS.md").read_text()):
             self.assertTrue((ROOT / path).is_file(), path)
+        roster = text.split("## Group registration", 1)[1].split("## Topic E2", 1)[0]
+        self.assertIn("| Member | Assigned role |", roster)
+        self.assertNotRegex(roster, r"\b\d{8}\b")
+        self.assertNotRegex(text, r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
         for name in ("Lê Nguyễn Thành Danh", "Trần Minh Nhật", "Nguyễn Tiến Đạt"):
-            self.assertIn(name, text)
+            self.assertRegex(roster, rf"(?m)^\| {re.escape(name)} \| [^|\n]+ \|$")
         self.assertIn("100%", text)
         self.assertIn("30%", text)
 

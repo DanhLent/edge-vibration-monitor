@@ -3,7 +3,8 @@
 Source: `DeTai_BTL_CE339_2026.xlsx`; all 7 sheets inspected.
 Workbook SHA-256: `92550fa524dec3e2ffb768b6cd9b7f439e35bebd61bfab82a052fe625b44a24f`.
 
-This file preserves the relevant workbook text. Suggested roles are not assignments.
+This file preserves the relevant workbook text with student IDs and email addresses omitted.
+Suggested roles are not assignments.
 
 ## Course component
 
@@ -11,17 +12,17 @@ Source: HuongDan!A1:A2.
 
 CE339 – CÔNG NGHỆ IoT VÀ ỨNG DỤNG · BÀI TẬP LỚN (ĐỒ ÁN NHÓM) HK1 2026–2027
 
-Thành phần đánh giá A2 (15%). Phương án gọn: mọi đề tài xoay quanh 1 board ESP32 + linh kiện phổ thông. GV: ThS. Nguyễn Duy Xuân Bách – bachndx@uit.edu.vn
+Thành phần đánh giá A2 (15%). Phương án gọn: mọi đề tài xoay quanh 1 board ESP32 + linh kiện phổ thông. GV: ThS. Nguyễn Duy Xuân Bách
 
 ## Group registration
 
 Source: DangKy!A31:I33.
 
-| Member | Student ID | Email | Assigned role |
-| --- | --- | --- | --- |
-| Trần Minh Nhật | 23521100 | 23521100@gm.uit.edu.vn | Not assigned |
-| Nguyễn Tiến Đạt | 23520263 | 23520263@gm.uit.edu.vn | Not assigned |
-| Lê Nguyễn Thành Danh | 23520241 | 23520241@gm.uit.edu.vn | Not assigned |
+| Member | Assigned role |
+| --- | --- |
+| Trần Minh Nhật | Not assigned |
+| Nguyễn Tiến Đạt | Not assigned |
+| Lê Nguyễn Thành Danh | Not assigned |
 
 Registered context: Giám sát rung động quạt/động cơ, chẩn đoán bằng cây quyết định trên ESP32.
 Git repository: not entered.

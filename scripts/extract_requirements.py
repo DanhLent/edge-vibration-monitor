@@ -2,11 +2,13 @@
 import argparse
 import hashlib
 from pathlib import Path
+import re
 
 import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
 GROUP, TOPIC = "N06", "E2"
+EMAIL = re.compile(r"(?:[ \t]+[–—-][ \t]+)?[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
 
 
 def extract(path):
@@ -31,17 +33,17 @@ def extract(path):
     lines = ["# CE339 — N06 / E2 requirements", "",
              f"Source: `{path.name}`; all {len(sheets)} sheets inspected.",
              f"Workbook SHA-256: `{hashlib.sha256(path.read_bytes()).hexdigest()}`.", "",
-             "This file preserves the relevant workbook text. Suggested roles are not assignments.", "",
+             "This file preserves the relevant workbook text with student IDs and email addresses omitted.",
+             "Suggested roles are not assignments.", "",
              "## Course component", "", "Source: HuongDan!A1:A2.", "",
              str(workbook["HuongDan"]["A1"].value), "", str(workbook["HuongDan"]["A2"].value), "",
              "## Group registration", "",
              f"Source: DangKy!A{registration_row}:I{member_rows[-1]}.", "",
-             "| Member | Student ID | Email | Assigned role |", "| --- | --- | --- | --- |"]
+             "| Member | Assigned role |", "| --- | --- |"]
     for row in member_rows:
-        values = [registration.cell(row, column).value for column in (5, 4, 7, 6)]
-        name, student, email, role = values
-        student = str(int(student)) if isinstance(student, (float, int)) else str(student)
-        lines.append(f"| {name} | {student} | {email or 'Not entered'} | {role or 'Not assigned'} |")
+        name = registration.cell(row, 5).value
+        role = registration.cell(row, 6).value
+        lines.append(f"| {name} | {role or 'Not assigned'} |")
     lines += ["", f"Registered context: {registration.cell(registration_row, 3).value}."]
     for column, label in ((8, "Git repository"), (9, "Wokwi link")):
         links = sorted({str(registration.cell(row, column).value) for row in member_rows if registration.cell(row, column).value})
@@ -87,7 +89,7 @@ def extract(path):
         if marker in ("●", "○"):
             lines.append(f"- {matrix.cell(4, column).value}: {'core' if marker == '●' else 'also used'}.")
     workbook.close()
-    return "\n".join(lines).rstrip() + "\n"
+    return EMAIL.sub("", "\n".join(lines)).rstrip() + "\n"
 
 
 def main():

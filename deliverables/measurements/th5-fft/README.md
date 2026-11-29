@@ -22,6 +22,6 @@ describe one simulated pump scenario. Physical generalization is unmeasured.
 [evaluation.json](evaluation.json) contains the confusion matrices, per-class
 F1, supports, hashes, and host parity counts. All 7,794 vectors agreed on each
 split in host C, including probes on both sides of each learned threshold.
-Private ESP32 QEMU ran all 7,794 temporal holdout and threshold vectors.
-
+Private ESP32 QEMU matched all 7,794 temporal holdout and threshold vectors.
 Wokwi ESP32 matched all 6,018 independent and threshold vectors.
+[QEMU parity summary](qemu-parity.json) and [Wokwi parity summary](wokwi-parity.json).

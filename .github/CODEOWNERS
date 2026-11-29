@@ -13,10 +13,12 @@
 /deliverables/measurements/dat-pre-th5-reference/ @nguyenngac214
 
 # Nhat: ML/FFT and model artifacts; these override general firmware ownership.
-/ml/ @GreenyB
-/firmware/model.h @GreenyB
-/firmware/model.c @GreenyB
-/tests/model_test.c @GreenyB
-/docs/ml.md @GreenyB
-/docs/ai/nhat.md @GreenyB
-/deliverables/measurements/ml-pre-th5-synthetic/ @GreenyB
+/ml/ @GreeenyB
+/firmware/model.h @GreeenyB
+/firmware/model.c @GreeenyB
+/tests/model_test.c @GreeenyB
+/docs/ml.md @GreeenyB
+/docs/ai/nhat.md @GreeenyB
+/deliverables/measurements/ml-pre-th5-synthetic/ @GreeenyB
+/deliverables/measurements/th5-model/ @GreeenyB
+/deliverables/measurements/th5-fft/ @GreeenyB
