@@ -12,7 +12,7 @@ Read `AGENTS.md` and `STATE.md` first, then the specifications affected by your 
 | [Git workflow](workflow.md) | Ownership, branches, review, onboarding | Danh |
 | [AI assistance](ai-log.md) | Bootstrap provenance and member logs | Each member |
 
-`requirements.md` preserves the original workbook text, including registration fields that were
-unassigned at extraction time. Current roles, repository links, and progress belong in `STATE.md`
-and the workflow specification. The original workbook remains local because it includes other groups.
+`requirements.md` preserves the relevant workbook text and omits student IDs and email addresses.
+See `STATE.md` for progress and `workflow.md` for current roles and ownership. The original
+workbook remains private because it includes other groups.
 Update the owning specification together with behavior changes; link it from entry-point READMEs.

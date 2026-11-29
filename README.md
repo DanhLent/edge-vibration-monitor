@@ -1,24 +1,27 @@
 # Edge vibration monitor
 
-[GitHub repository](https://github.com/DanhLent/edge-vibration-monitor) · CE339 N06 / E2 · Danh, Nhat, Dat
+CE339 N06 / E2 — Danh, Nhat, Dat
 
-ESP32 fan/motor vibration monitoring with MPU6050, MQTT, a FastAPI/SQLite dashboard, and a planned
-shallow decision-tree diagnosis. Target: evaluated FFT extension, Wokwi first, physical kit later.
+An ESP32 monitors fan and motor vibration with an MPU6050 and sends measurements over MQTT to a
+FastAPI/SQLite dashboard. A depth-three decision tree uses RMS and peak acceleration. The evaluated
+FFT extension adds two spectral bands.
 
-The public bootstrap firmware computes one-second RMS, absolute peak, and crest factor, publishes v1 JSON,
-stores unique measurement windows, and provides acknowledged simulation-mode control.
-**The public bootstrap uses the unavailable model stub.** Its predictions are null and its
-diagnosis LEDs remain off. The trained local build uses the private handoffs below. Physical
-validation remains pending.
+## Verified results
 
-The trained local Wokwi integration has reviewed [dashboard](deliverables/dashboard/wokwi-th5/README.md)
-and [circuit and traffic measurements](deliverables/measurements/wokwi-th5-traffic/README.md).
-Those measurements use the offline TH5 firmware and model handoffs.
+| Measure | Reference | RMS/peak tree | FFT tree |
+| --- | --- | ---: | ---: |
+| Simulated TH5 temporal macro F1 | Always normal (0.2820) | 0.3557 | 0.7591 |
+| Wokwi MQTT payload rate reduction | Matched raw-stream run | 37.79× | 34.13× |
 
-The local FFT extension preserves the mandatory tree and adds spectral
-telemetry, two band histories, and the active model on the dashboard.
-See [FFT evidence](deliverables/measurements/wokwi-fft/README.md) for live Wokwi
-results and the locked-split evaluation.
+The traffic results come from paired Wokwi runs of the integrated builds. The evaluation uses the
+private simulated TH5 dataset. Physical-kit validation is pending.
+See the [TH5 evaluation](deliverables/measurements/th5-fft/README.md),
+[RMS/peak traffic](deliverables/measurements/wokwi-th5-traffic/README.md),
+and [FFT traffic and dashboard evidence](deliverables/measurements/wokwi-fft/README.md).
+
+The training notebook and C exports are available in [the ML directory](ml/README.md).
+On `main`, `firmware/model.c` still returns `DIAGNOSIS_UNAVAILABLE`, so predictions are null and
+the diagnosis LEDs stay off. Trained inference awaits Dat’s firmware PR.
 
 ## Start the backend
 
@@ -44,10 +47,11 @@ backend and ESP32 both connect outward to it. There is no ESP32 web server.
 
 Pins: MPU6050 SDA/SCL 21/22, AD0 to GND; button 18 to GND with pull-up; green/yellow/red LEDs
 25/26/27 through individual 220 Ω resistors. OLED is deferred.
-Default acquisition is nominal 1 kHz with raw X-axis acceleration in provisional g. Synthetic
-normal/imbalance/loose inputs are selected by button or dashboard; amplitudes await TH5 calibration.
-Failed physical reads never fall back to generated data. For a physical kit, copy
-config.local.h.example to ignored config.local.h and set credentials/source there.
+The checked-in sketch samples raw X-axis acceleration at a nominal 1 kHz and reports one-second
+RMS, absolute peak, and crest factor. The button and dashboard select normal, imbalance, or loose
+synthetic inputs. The TH5-calibrated inputs were verified in the integrated Wokwi builds.
+For a physical kit, copy `config.local.h.example` to the ignored `config.local.h` and set credentials
+and signal source there.
 Read [hardware verification gates](docs/hardware.md) before claiming runtime behavior.
 
 ## Interfaces
@@ -59,38 +63,24 @@ controls require a connected/subscribed backend and a fresh online synthetic dev
 and sampling. Current mode comes from live status; historical window mode remains attached to its features.
 The unavailable C stub and all JSON/REST definitions are in [interface contract](docs/interfaces.md).
 
-## Verification and team work
+## Verification and documentation
 
-Local verification: 25 Python tests, including actual host-compiled firmware serialization/command
-logic and real local MQTT transport with a software peer. C/C++ checks cover feature math, window
-boundaries, and the unavailable stub. ESP32 compilation and dashboard syntax/control checks also pass.
-These checks do not establish Wokwi execution, hardware accuracy, or trained-model parity.
+The repository checks cover the backend, local MQTT transport, host-compiled firmware, dashboard,
+and ESP32 compilation. The ML suite separately checks the training pipeline and host C export parity.
+See the [verification commands](docs/workflow.md#reproduce-checks) and [ML setup](ml/README.md).
 
-See [workflow](docs/workflow.md) for the pinned toolchain, reproduction commands, branch ownership,
-Conventional Commits, PR reviews, and onboarding TODOs. Root AGENTS.md stays under 60 lines;
-[specification index](docs/README.md) routes detailed work. [STATE.md](STATE.md) tracks verified progress.
-Private TH5 data and the original course workbook are excluded from this public repository; scoped
-[course requirements](docs/requirements.md) preserve relevant requirements and source hash.
-Submission evidence belongs under [deliverables](deliverables/README.md).
+See the [specifications](docs/README.md), [project status](STATE.md), and
+[submission evidence](deliverables/README.md). The [course requirements](docs/requirements.md)
+preserve the relevant technical scope and workbook hash.
 
 ## TH4 provenance and AI use
 
-MQTT callbacks, SQLite synchronization, REST/command lifecycle, dashboard foundations, and Arduino
-network reconnect/Last-Will foundations were adapted from Danh's TH4_23520241_LeNguyenThanhDanh
-submission. Obsolete pump/relay/potentiometer features and old lab results were removed.
-AI assisted the E2 scaffold and its contract hardening, sampling/features, C stub, revised JSON/API/
-storage/dashboard, tests, requirement extraction, CI, and documentation. No trained ML artifact exists.
-The initial Git author records Danh's actual account; starter branches and onboarding placeholders
-claim no Nhat/Dat contributions. Members must commit their real work through their own accounts,
-record assistance, and explain/modify their own code during oral assessment.
-See [AI log](docs/ai-log.md) and member records for provenance and verification limits.
+The backend, dashboard, and Arduino networking reuse foundations from Danh’s TH4 submission.
+AI assisted the E2 firmware scaffold, MQTT/API contracts, backend and dashboard, ML/FFT work,
+measurement tooling, tests, CI, and documentation. See the [AI log](docs/ai-log.md) for member
+contributions and verification details.
 
 ## Capture integration measurements
 
-The official Wokwi CLI capture runner builds unchanged firmware, observes MQTT, runs acknowledged
-mode commands, and exports cadence, command latency and received-payload CSVs from a fresh backend.
-See [capture and review instructions](docs/reporting.md#wokwi-cli-capture) for private token setup,
-bounded runs, public web-source verification and separate dashboard evidence. Outputs begin under
-ignored `artifacts/`; only reviewed synthetic evidence belongs in `deliverables/measurements/`.
-The tooling and its tests used AI assistance, adapting TH3 CLI/measurement patterns and TH4
-backend correlation. Firmware/model behavior is unchanged; runtime findings remain Dat follow-ups.
+The Wokwi capture runner records MQTT cadence, acknowledged mode commands, command latency,
+and received payload bytes. Follow the [capture and review instructions](docs/reporting.md#wokwi-cli-capture).

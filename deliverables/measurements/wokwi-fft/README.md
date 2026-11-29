@@ -6,6 +6,8 @@ official raw comparison used 60 one-second windows in private ESP32 QEMU.
 All 120 band powers matched NumPy. Maximum relative error was 0.000067%.
 Independent Wokwi C inference parity was 6,018/6,018. The private ESP32
 emulator agreed on all 7,794 held-out and threshold probes.
+See the [Wokwi parity summary](../th5-fft/wokwi-parity.json) and
+[QEMU parity summary](../th5-fft/qemu-parity.json).
 
 The [runtime observation](runtime-observation.json) uses 48 complete Serial
 rows across the three calibrated synthetic modes. All recorded predictions

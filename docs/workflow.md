@@ -1,7 +1,7 @@
 # Git workflow and ownership
 
 Repository: [DanhLent/edge-vibration-monitor](https://github.com/DanhLent/edge-vibration-monitor).
-Maintainer: Danh (`@DanhLent`). Nhat: `@GreenyB` (API login `Greenyb`). Dat: `@nguyenngac214`.
+Danh (`@DanhLent`) maintains the repository. Nhat is `@GreeenyB` and Dat is `@nguyenngac214`.
 
 | Lead | Owned functionality | Reviewer |
 | --- | --- | --- |
@@ -14,38 +14,24 @@ Ownership assigns a lead, not an exclusive editing permission. Changes across a 
 that lead's review. The firmware directory belongs to Dat except generated model artifacts owned
 by Nhat. Put model CODEOWNERS rules after the general firmware rule because the last match wins.
 
-## Bootstrap and onboarding
+## Pull requests and reviews
 
-1. Danh creates the public repository and commits the reviewed AI-assisted scaffold using his own verified Git identity.
-2. CI runs `Baseline checks` and `Conventional commits`. Protect main after these contexts exist: require PRs, checks, resolved conversations, and prohibit force pushes/deletion. Allow merge commits; disable squash and rebase merging.
-3. The verified write invitations for Dat and Nhat are pending. Each teammate accepts and verifies their own account.
-4. Keep one lead per path in CODEOWNERS. Once both have accepted, verify write access and CODEOWNERS diagnostics.
-   Require one non-author approval when onboarding is complete. Keep mandatory CODEOWNERS review disabled
-   while each path has one lead. Request the reviewers listed above and record agreement from affected leads.
+Main requires pull requests, an up-to-date branch, passing `Baseline checks` and `Conventional commits`,
+and resolved review conversations. It accepts standard merge commits. Branch protection blocks force
+pushes and deletion of main.
+
+Keep one lead per path in CODEOWNERS. Request review from the relevant leads in the table.
+After both teammates have write access, verify the CODEOWNERS entries and require one non-author
+approval. Code owner approval is optional while each path has one lead.
 
 ## Branches and commits
 
-Starter branches: `danh/backend-mqtt`, `nhat/ml-baseline`, `dat/firmware-wokwi`. Each initially points
-to the reviewed main baseline; there are no member-authored changes implied by creating these refs.
-Use your own computer/clone or a separate checkout when working concurrently.
+Start short-lived topic branches from updated main. Update an existing branch with `git fetch origin`
+and `git merge origin/main` to preserve published history. Use a separate checkout when working
+concurrently. GitHub deletes finished topic branches after merging.
 
-```bash
-git clone https://github.com/DanhLent/edge-vibration-monitor.git
-cd edge-vibration-monitor
-git switch --track origin/dat/firmware-wokwi
-```
-
-Use the corresponding starter branch for the first task, then make a new short-lived branch from
-updated main for each later task, such as `dat/button-debounce`. Synchronize with `git fetch origin`
-and `git merge origin/main`; preserve published history. Open a PR, pass required checks, obtain
-applicable reviews, and merge with a merge commit. Delete finished topic branches after merging.
-Main is the integration branch; long-running integration/develop branches are unnecessary here.
-
-Before Nhat and Dat onboard with verified accounts, reference drafts for their tracks remain on
-local-only branches. Never push those drafts or advance their remote starter branches. Use the
-actual author's identity and label reference drafts clearly; members later explain, modify and
-commit their real contributions themselves. Danh's first tooling PR must contain no firmware or
-ML changes. Record runtime firmware findings for Dat rather than fixing them in that PR.
+Keep teammate reference drafts local until the responsible member can review, adapt, and commit
+their work. Each member manages their own remote branches.
 
 Conventional Commits: `type(scope): summary`. Types: feat, fix, docs, test, refactor, perf, build,
 ci, chore, revert. Recommended scopes: repo, backend, mqtt, dashboard, firmware, wokwi, ml, fft,
@@ -60,10 +46,8 @@ actual human authors. Each member must explain and modify their submitted work d
 
 ## Shared documents and artifacts
 
-Update your own section in STATE.md after verified progress. Danh updates the header and consolidates
-milestone checkboxes during integration. Use member AI logs under `docs/ai/` rather than concurrently
-appending detailed entries to one shared log. Put subsystem details in their owning spec; keep README
-changes focused on entry points and verified claims.
+Record verified progress in `STATE.md` and AI assistance in the member logs under `docs/ai/`.
+Put subsystem details in the owning specification and use the README for entry points and verified results.
 
 Track source, cleared-output notebooks, safe dataset manifests, small CSV measurements, and final
 PDF/slide evidence under `deliverables/`. Keep scratch output under ignored `artifacts/`. Publish
@@ -89,17 +73,4 @@ The setup script writes only project-local `.tools/`. Host protocol tests use it
 set `ARDUINOJSON_INCLUDE` if you install the library elsewhere. Original-workbook verification is
 optional on public clones; scoped-document/routing/AGENTS line-limit checks always run.
 
-## Later task packages
-
-- Dat: measure/tune acquisition with before/after CSV and Nyquist review; verify button, clock,
-  reconnect and mode transitions; then coordinate event/heartbeat publishing and raw-signal timing
-  capture. Preserve the 200–1000 Hz requirement and prove reduction using the reporting convention.
-- Nhat: build an explicitly temporary synthetic loader/generator and cleared-output training notebook;
-  evaluate grouped chronological and seeded random splits with macro F1, confusion matrices and
-  always-normal results. Export faithful C into scratch output and verify host parity on held-out
-  and float32 threshold-boundary vectors while the deployed model remains unavailable.
-- After TH5 arrives, Nhat inspects official units/preprocessing/order and chooses the real split;
-  Dat calibrates simulation inputs. Activation requires actual ESP32/Python parity. FFT evaluation
-  additionally requires raw signals and trustworthy timing; an RMS/peak table alone is insufficient.
-
-These are later-session packages, not completed contributions or permission to push teammate drafts.
+Run the separate ML suite with the environment and commands in the [ML guide](../ml/README.md).
