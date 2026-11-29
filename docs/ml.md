@@ -1,6 +1,10 @@
 # ML and FFT gates
 
-Lead: Nhat. No official TH5 dataset, trained tree, validated accuracy, or evaluated FFT feature exists.
+Lead: Nhat. The baseline and FFT evaluation pipelines in `ml/` follow the official simulated TH5
+dataset contract with the locked April 13 UTC cutoff (`2026-04-13T00:00:00Z`). Exported C models
+and aggregate parity/metric summaries are tracked under `ml/generated/` and
+`deliverables/measurements/` (initially populated from Danh's local TH5 reference run; local replay
+by Nhat against `TH5_HocMay.zip` remains a verification step).
 The mandatory baseline remains a scikit-learn decision tree of depth ≤3 using only RMS and absolute peak.
 Read [C/feature contract](interfaces.md) before training or exporting.
 
@@ -41,3 +45,45 @@ Compare against the mandatory baseline using compatible evaluation partitions an
 resource/timing cost plus limitations. Int8 MLP is optional and is not selected bootstrap work.
 Commit the training notebook with outputs cleared of private records, reproducible export code,
 safe evaluation summaries, and model/parity artifacts. Each member must understand their own code.
+
+## Local scaffold and cross-platform host parity
+
+The pre-TH5 synthetic generator and unit tests verify reproducibility, leakage-free group splits,
+float32 threshold boundary probing, and host C/Python parity without requiring private TH5 data.
+`ml/export_tree.py` supports both POSIX (`.so` with `-fPIC`) and Windows (`.dll` with explicit
+`FreeLibrary` handle release) host parity checks, records explicit `source` metadata in
+`parity.json`, and offers optional `prune_identical_leaves=True` while preserving byte-identical
+default exports for ESP32 parity.
+
+`ml/requirements.txt` pins the separate Python 3.12 ML environment under ignored `artifacts/venvs/ml`.
+ML tests live under `ml/tests/` and run explicitly with that interpreter; the main baseline environment
+and `tests/` do not import ML packages. Generated fixtures, fitted models, C scratch outputs, and
+plots remain ignored under `artifacts/ml/`.
+
+Use seed 339 and 12 synthetic acquisition groups, each containing ten non-overlapping one-second
+windows per provisional mode. The manifest marks source/labels/time order as temporary synthetic and
+units as provisional g. This generator order is not official acquisition chronology or diagnostic truth.
+The chronological test holds out the last four groups; the seeded random comparison also holds out
+four complete groups. No group crosses partitions. Each tree uses float32 RMS/peak and depth at most 3.
+Report normal/imbalance/loose confusion matrices, macro F1 with zero_division=0, and always-normal
+results on the identical corresponding test partitions. These numbers check pipeline operation only.
+
+Host-only C export preserves learned double thresholds (17 significant digits), <= routing, float32
+inputs, and explicit sklearn class mapping. Host parity includes held-out vectors and node-reaching
+float32 threshold probes; reference rows used to construct probes do not change held-out evaluation.
+Notebook outputs/execution counts must be cleared after local execution and before committing.
+Actual ESP32 parity and official-data readiness remain separate activation gates.
+
+```bash
+# POSIX (Linux/macOS):
+python3 -m venv artifacts/venvs/ml
+artifacts/venvs/ml/bin/python -m pip install -r ml/requirements.txt
+artifacts/venvs/ml/bin/python -m ml.train --output artifacts/ml/pre-th5-scaffold
+artifacts/venvs/ml/bin/python -m unittest discover -s ml/tests -p 'test_*.py' -v
+
+# Windows (PowerShell + uv + MinGW/MSYS2 gcc):
+uv venv --python 3.12 artifacts/venvs/ml
+uv pip install --python artifacts/venvs/ml/Scripts/python.exe -r ml/requirements.txt
+artifacts\venvs\ml\Scripts\python.exe -m ml.train --output artifacts/ml/nhat-review
+artifacts\venvs\ml\Scripts\python.exe -m unittest discover -s ml/tests -p 'test_*.py' -v
+```
