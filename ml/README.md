@@ -1,6 +1,6 @@
 # Model and FFT work
 
-Lead: Nhat (`@GreenyB`). Initial reference pipeline and TH5/QEMU/Wokwi summary measurements were
+Lead: Nhat (`@GreeenyB`). Initial reference pipeline and TH5/QEMU/Wokwi summary measurements were
 seeded from Danh's local handoff and reviewed, extended, and adapted on `nhat/ml-baseline`.
 The public `firmware/model.c` remains the unavailable stub until the firmware PR integrates the
 generated C models (`ml/generated/model.c` and `ml/generated/fft_model.c`).
