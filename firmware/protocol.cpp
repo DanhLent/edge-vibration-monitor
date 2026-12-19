@@ -74,7 +74,7 @@ static size_t writeJson(const JsonDocument& doc, char* buffer, size_t capacity) 
 
 size_t telemetryJson(const Window& value, const char* bootId, char* buffer, size_t capacity) {
   JsonDocument doc;
-  doc["schema_version"] = 1;
+  doc["schema_version"] = Config::ENABLE_FFT ? 2 : 1;
   doc["boot_id"] = bootId;
   if (value.ts) doc["ts"] = value.ts; else doc["ts"] = nullptr;
   doc["uptime_ms"] = value.uptimeMs;
@@ -92,6 +92,17 @@ size_t telemetryJson(const Window& value, const char* bootId, char* buffer, size
   doc["sensor_ok"] = value.sensorOk;
   doc["model_ready"] = value.modelReady;
   doc["prediction"] = value.modelReady ? predictionName(value.prediction) : nullptr;
+  if (Config::ENABLE_FFT) {
+    if (value.spectrumValid) {
+      auto spectrum = doc["spectrum"].to<JsonObject>();
+      spectrum["p1x"] = value.bands.p1x;
+      spectrum["p2x"] = value.bands.p2x;
+      spectrum["fft_us"] = value.fftUs;
+    } else {
+      doc["spectrum"] = nullptr;
+    }
+    doc["model_variant"] = value.modelReady ? (value.fftModel ? "fft" : "baseline") : nullptr;
+  }
   return writeJson(doc, buffer, capacity);
 }
 

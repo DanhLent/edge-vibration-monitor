@@ -15,7 +15,7 @@ class FeatureAccumulator {
   uint32_t count() const { return count_; }
 
  private:
-  double sumSquares_ = 0;
-  float peak_ = 0;
+  double mean_ = 0, squaredDeviation_ = 0;
+  float minimum_ = 0, maximum_ = 0;
   uint32_t count_ = 0;
 };

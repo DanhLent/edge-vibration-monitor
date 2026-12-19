@@ -44,9 +44,9 @@ int main(int argc, char** argv) {
   Window value;
   value.features = {0.2f, 0.4f, 2};
   value.id = 1;
-  value.sampleCount = 1000;
+  value.sampleCount = Config::SAMPLE_HZ;
   value.durationUs = 1000000;
-  value.actualHz = 1000;
+  value.actualHz = Config::SAMPLE_HZ;
   value.uptimeMs = 1000;
   value.ts = 1795300000;
   value.sensorOk = true;

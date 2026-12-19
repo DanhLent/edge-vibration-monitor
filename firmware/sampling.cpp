@@ -2,15 +2,21 @@
 #include "config.h"
 #include <cmath>
 
+bool storeWindowIfCurrent(const Window& completed, const ModeState& current, Window& latest) {
+  if (completed.mode != current.mode || completed.modeGeneration != current.generation) return false;
+  latest = completed;
+  return true;
+}
+
 void SamplingWindow::reset() {
   values_.reset();
   sensorOk_ = true;
 }
 
-bool SamplingWindow::add(uint64_t nowUs, Mode mode, float sample, bool sensorOk,
+bool SamplingWindow::add(uint64_t nowUs, const ModeState& mode, float sample, bool sensorOk,
                          uint32_t missedSamples, Window& completed) {
   if (!std::isfinite(sample)) { reset(); return false; }
-  if (mode != mode_) { reset(); mode_ = mode; }
+  if (!mode.matches(mode_)) { reset(); mode_ = mode; }
   if (!values_.count()) started_ = nowUs;
   const uint64_t elapsed = nowUs - started_;
   const bool complete = elapsed >= Config::WINDOW_US;
@@ -18,7 +24,8 @@ bool SamplingWindow::add(uint64_t nowUs, Mode mode, float sample, bool sensorOk,
   if (complete) {
     completed = Window{};
     completed.features = values_.result();
-    completed.mode = mode_;
+    completed.mode = mode_.mode;
+    completed.modeGeneration = mode_.generation;
     completed.id = ++nextId_;
     completed.sampleCount = values_.count();
     completed.missedSamples = missedSamples;
