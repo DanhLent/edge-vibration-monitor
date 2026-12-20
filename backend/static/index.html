@@ -41,7 +41,6 @@ canvas{display:block;width:100%;height:255px;margin-top:14px}pre{white-space:pre
 <h2 style="margin-top:26px">Simulation control</h2><p id="modeInfo" class="muted">No simulation source connected.</p>
 <div class="row"><select id="mode" aria-label="Simulation mode"><option value="normal">Normal</option><option value="imbalance">Imbalance</option><option value="loose">Loose mounting</option></select><button id="apply" disabled>Apply mode</button></div>
 <p id="commandState" class="muted" role="status"></p>
-<p class="muted">Simulation mode is an input label. It is separate from a diagnostic prediction.</p>
 </section>
 </div>
 <section><div class="row spread"><h2>Connection and activity</h2><span id="counts" class="muted"></span></div><p id="health" class="muted"></p><pre id="log"></pre></section>
@@ -88,22 +87,31 @@ function renderDevice() {
     'Waiting for a device status or telemetry message.';
   updateControls();
 }
+function formatUtc(epochSeconds) {
+  return new Date(epochSeconds * 1000).toISOString().slice(11, 19) + ' UTC';
+}
 function drawChart(points) {
   const canvas = $('chart');
   canvas.hidden = !points.length;
   $('emptyChart').hidden = !!points.length;
   if (!points.length) return;
   const g = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-  const spectral = ['p1x','p2x'].includes($('field').value), pad = spectral ? 54 : 35;
+  const spectral = ['p1x','p2x'].includes($('field').value), pad = spectral ? 74 : 48, bottomPad = 30;
   g.clearRect(0,0,w,h);
-  const now = Date.now()/1000, maximum = Math.max(.001,...points.map(p=>p.v))*1.15;
-  const x = t=>pad+(t-(now-300))/300*(w-pad-10), y = v=>h-pad-v/maximum*(h-pad-12);
-  g.font='11px system-ui';g.fillStyle='#637286';g.strokeStyle='#e3e9f0';
-  for(let i=0;i<=4;i++){const value=maximum*i/4;g.beginPath();g.moveTo(pad,y(value));g.lineTo(w-10,y(value));g.stroke();g.fillText(value.toFixed(spectral ? 6 : 2),0,y(value)+4);}
-  g.strokeStyle='#2458a6';g.lineWidth=2;g.beginPath();
+  const now = Date.now()/1000, start = now - 300, maximum = Math.max(.001,...points.map(p=>p.v))*1.15;
+  const x = t=>pad+(t-start)/300*(w-pad-14), y = v=>h-bottomPad-v/maximum*(h-bottomPad-18);
+  g.font='16px system-ui';g.fillStyle='#182434';g.strokeStyle='#dce3eb';
+  for(let i=0;i<=4;i++){const value=maximum*i/4;g.beginPath();g.moveTo(pad,y(value));g.lineTo(w-14,y(value));g.stroke();g.fillText(value.toFixed(spectral ? 6 : 2),0,y(value)+6);}
+  for(const [frac,align] of [[0,'left'],[.5,'center'],[1,'right']]){
+    const ts=start+300*frac, px=x(ts);
+    g.strokeStyle='#dce3eb';g.beginPath();g.moveTo(px,h-bottomPad);g.lineTo(px,h-bottomPad+5);g.stroke();
+    g.textAlign=align;g.fillStyle='#182434';g.fillText(formatUtc(ts),px,h-6);
+  }
+  g.textAlign='left';
+  g.strokeStyle='#2458a6';g.lineWidth=2.3;g.beginPath();
   points.forEach((point,i)=>i?g.lineTo(x(point.t),y(point.v)):g.moveTo(x(point.t),y(point.v)));g.stroke();
   g.fillStyle='#2458a6';
-  for(const point of points){g.beginPath();g.arc(x(point.t),y(point.v),2.5,0,Math.PI*2);g.fill();}
+  for(const point of points){g.beginPath();g.arc(x(point.t),y(point.v),3.4,0,Math.PI*2);g.fill();}
 }
 async function refreshChart() {
   if (!selected) {drawChart([]);return;}

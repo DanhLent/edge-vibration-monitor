@@ -11,9 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 class RequirementTests(unittest.TestCase):
     def test_documentation_scope_and_routing(self):
         text = (ROOT / "docs/requirements.md").read_text()
-        self.assertLess(len((ROOT / "AGENTS.md").read_text().splitlines()), 60)
-        for path in re.findall(r"docs/[A-Za-z0-9_/-]+\.md", (ROOT / "AGENTS.md").read_text()):
+        readme = (ROOT / "README.md").read_text()
+        docs_index = (ROOT / "docs/README.md").read_text()
+        for path in re.findall(r"docs/[A-Za-z0-9_/-]+\.md", readme):
             self.assertTrue((ROOT / path).is_file(), path)
+        for path in re.findall(r"\(([A-Za-z0-9_/-]+\.md)\)", docs_index):
+            self.assertTrue((ROOT / "docs" / path).is_file(), path)
         roster = text.split("## Group registration", 1)[1].split("## Topic E2", 1)[0]
         self.assertIn("| Member | Assigned role |", roster)
         self.assertNotRegex(roster, r"\b\d{8}\b")

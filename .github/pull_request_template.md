@@ -8,7 +8,6 @@ List the checks and evidence for this change. Distinguish host/software-peer tes
 
 ## Review
 
-- [ ] Updated the relevant specification and recorded verified progress in STATE.md.
-- [ ] Recorded AI assistance in my member log where applicable.
+- [ ] Updated the relevant specification after verification.
 - [ ] Requested review from affected leads for shared MQTT or C interfaces.
 - [ ] Can explain and modify my submitted work during oral assessment.

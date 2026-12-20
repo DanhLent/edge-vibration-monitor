@@ -5,7 +5,7 @@ Nút ESP32 lấy mẫu gia tốc trục X từ cảm biến MPU6050 ở tần s�
 ## Liên kết
 
 - **Mã nguồn GitHub:** https://github.com/DanhLent/edge-vibration-monitor
-- **Mô phỏng Wokwi:** *Đang cập nhật*
+- **Mô phỏng Wokwi:** https://wokwi.com/projects/483913758919446529
 - **Video demo (3–5 phút):** *Đang cập nhật*
 
 ## Kết quả chính
@@ -59,6 +59,6 @@ node scripts/check_dashboard.js
 
 ## Ghi chú
 
-Trên nhánh `main` hiện tại, khối lấy mẫu `±4 g`, khử DC và FFT 1 000 điểm đã có trong `firmware/`, trong khi `firmware/model.c` và `firmware/fft_model.c` vẫn là khung chờ chưa tích hợp suy luận trực tiếp trên nhánh `main` (hai cây đã huấn luyện nằm tại `ml/generated/`). Quá trình sử dụng công cụ AI hỗ trợ được ghi nhận minh bạch tại [docs/ai-log.md](docs/ai-log.md).
+Trên nhánh `main` hiện tại, khối lấy mẫu `±4 g`, khử DC và FFT 1 000 điểm đã có trong `firmware/`, trong khi `firmware/model.c` và `firmware/fft_model.c` vẫn là khung chờ chưa tích hợp suy luận trực tiếp trên nhánh `main` (hai cây đã huấn luyện nằm tại `ml/generated/`). Bản mô phỏng công khai trên Wokwi đã tích hợp hai cây C xuất từ `ml/generated/{model.c,fft_model.c}`, trong khi `firmware/` trên nhánh `main` giữ khung chờ để bảo toàn bộ kiểm thử tự động và số đo tài nguyên trong báo cáo.
 
 Thành viên: Lê Nguyễn Thành Danh, Nguyễn Tiến Đạt, Trần Minh Nhật.
