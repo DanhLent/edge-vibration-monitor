@@ -1,6 +1,3 @@
-# Live FFT dashboard control
+# Kiểm chứng điều khiển giao diện web (bản FFT)
 
-A local browser sent Apply to the trained Wokwi ESP32. The MQTT ACK
-completed and a newer same-boot window reported imbalance from the FFT tree.
-The 45–55 Hz history endpoint returned the value from that same window.
-View the [browser screenshot](dashboard.png) and [capture record](summary.json).
+Trình duyệt cục bộ đã gửi lệnh `Apply` tới nút ESP32 chạy mô phỏng trên Wokwi. Phản hồi MQTT ACK hoàn tất và một cửa sổ mới hơn trong cùng lần khởi động đã trả về dự đoán `imbalance` từ cây FFT. Điểm cuối lịch sử phổ dải `45–55 Hz` cũng trả về đúng giá trị tương ứng với cửa sổ đó. Xem [ảnh chụp giao diện](dashboard.png) và [bản ghi kiểm chứng](summary.json).

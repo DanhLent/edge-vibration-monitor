@@ -1,20 +1,13 @@
-# Model and FFT work
+# Quy trình huấn luyện mô hình và FFT
 
-Lead: Nhat (`@GreeenyB`). Initial reference pipeline and TH5/QEMU/Wokwi summary measurements were
-seeded from Danh's local handoff and reviewed, extended, and adapted on `nhat/ml-baseline`.
-The public `firmware/model.c` remains the unavailable stub until the firmware PR integrates the
-generated C models (`ml/generated/model.c` and `ml/generated/fft_model.c`).
+Thư mục này chứa mã nguồn huấn luyện cây quyết định độ sâu tối đa 3, xuất mã C tĩnh và kiểm tra độ trùng khớp với môi trường ESP32. Trên nhánh `main` hiện tại, hai tệp cây đã xuất nằm tại `ml/generated/{model.c,fft_model.c}`, trong khi `firmware/model.c` và `firmware/fft_model.c` vẫn là khung chờ chưa tích hợp suy luận trực tiếp trên `main`.
 
-## Pre-TH5 synthetic pipeline and host parity
+## Quy trình dữ liệu tổng hợp ban đầu và đối chiếu trên máy trạm
 
-The generator creates 12 independent synthetic groups, each containing ten non-overlapping
-one-second windows for each provisional mode at 1000 Hz. The chronological split trains on groups
-0–7 and tests on 8–11; the seeded random comparison holds out four complete groups with seed 339.
-Both depth-at-most-three trees use float32 `[rms, peak]` (and `train_tree(..., class_weight=...)`
-supports class-balance sensitivity checks).
+Bộ sinh dữ liệu tạo 12 nhóm độc lập, mỗi nhóm gồm 10 cửa sổ 1 giây không chồng lấn cho từng chế độ ở tần số 1 000 Hz. Phép chia theo thời gian huấn luyện trên nhóm 0–7 và kiểm tra trên nhóm 8–11; phép chia ngẫu nhiên giữ riêng 4 nhóm hoàn chỉnh với `seed = 339`. Cả hai cây dùng đầu vào `float32` gồm `[rms, peak]` (hàm `train_tree(..., class_weight=...)` hỗ trợ kiểm tra cân bằng trọng số lớp).
 
 ```bash
-# POSIX:
+# Linux / macOS:
 .venv/bin/python -m venv artifacts/venvs/ml
 artifacts/venvs/ml/bin/python -m pip install -r ml/requirements.txt
 artifacts/venvs/ml/bin/python -m unittest discover -s ml/tests -p 'test_*.py' -v
@@ -24,41 +17,33 @@ artifacts/venvs/ml/bin/python -m ml.train --output artifacts/ml/pre-th5-scaffold
 uv venv --python 3.12 artifacts/venvs/ml
 uv pip install --python artifacts/venvs/ml/Scripts/python.exe -r ml/requirements.txt
 artifacts\venvs\ml\Scripts\python.exe -m unittest discover -s ml/tests -p 'test_*.py' -v
-artifacts\venvs\ml\Scripts\python.exe -m ml.train --output artifacts/ml/nhat-review
+artifacts\venvs\ml\Scripts\python.exe -m ml.train --output artifacts/ml/review
 ```
 
-Host C parity compiles exported C into a temporary `.so` (POSIX) or `.dll` (Windows, with explicit
-`FreeLibrary` cleanup), checks held-out rows plus node-reaching float32 boundary probes, and records
-the exact dataset/probe `source` in `parity.json`. `export_tree(..., prune_identical_leaves=True)`
-can collapse redundant same-class leaf splits while default `False` preserves exact 1-to-1 node
-structure and SHA-256 parity with `ml/generated/`.
+Kiểm tra trùng khớp trên máy trạm biên dịch mã C đã xuất sang `.so` (POSIX) hoặc `.dll` (Windows, có giải phóng bằng `FreeLibrary`), đối chiếu toàn bộ tập kiểm tra kèm các điểm dò quanh ngưỡng `float32` và ghi nguồn dữ liệu vào `parity.json`. Tùy chọn `export_tree(..., prune_identical_leaves=True)` cho phép gộp các lá cùng nhãn dư thừa; mặc định `False` giữ nguyên cấu trúc nút 1–1 và khớp SHA-256 với `ml/generated/`.
 
-The cleared-output [training notebook](training.ipynb) includes TH5 feature-drift inspection,
-baseline vs `class_weight="balanced"` comparison, FFT tree evaluation, C export checks, and
-limitations analysis. Keep executed copies and plots under ignored `artifacts/ml/`.
+Notebook [training.ipynb](training.ipynb) (đã xóa đầu ra) trình bày phân tích trôi đặc trưng, so sánh mặc định với `class_weight="balanced"`, đánh giá cây FFT, kiểm tra xuất C và phân tích giới hạn. Các bản chạy có đầu ra và biểu đồ nên lưu trong `artifacts/ml/` (đã nằm trong `.gitignore`).
 
-Read [ML/FFT specification](../docs/ml.md) and [C/feature contract](../docs/interfaces.md) before
-changing model signatures or activating firmware inference. Keep official/private data under ignored
-`ml/datasets/`.
+Đọc [docs/ml.md](../docs/ml.md) và [docs/interfaces.md](../docs/interfaces.md) trước khi sửa chữ ký hàm mô hình hoặc kích hoạt suy luận trên firmware. Giữ dữ liệu gốc/riêng tư trong `ml/datasets/` (đã bỏ qua bởi git).
 
-## Official TH5 reference
+## Đánh giá cây cơ sở trên bộ dữ liệu 60 ngày
 
-Run `python -m ml.th5 /path/to/TH5_HocMay.zip` from the project root in the pinned ML environment.
-Outputs are written under ignored `artifacts/ml/th5`. Use the generated `model.c` (tracked at
-`ml/generated/model.c`) in the integrated firmware build.
+Chạy `python -m ml.th5 /duong-dan/TH5_HocMay.zip` từ thư mục gốc dự án trong môi trường Python đã cài đặt. Kết quả được ghi vào `artifacts/ml/th5`. Cây C xuất ra được theo dõi tại `ml/generated/model.c`.
 
-Run `python -m ml.esp32_parity prepare artifacts/ml/th5 artifacts/ml/esp32_parity --simulator`
-to create a Wokwi-safe sketch with independent probes. For a private emulator, omit `--simulator`
-to use official held-out rows. Compile for `esp32:esp32:esp32`, capture Serial, and run
-`python -m ml.esp32_parity verify SKETCH SERIAL OUTPUT`.
+Chạy `python -m ml.esp32_parity prepare artifacts/ml/th5 artifacts/ml/esp32_parity --simulator` để tạo sketch kiểm tra độc lập chạy được trên Wokwi (bỏ `--simulator` nếu chạy trên trình giả lập riêng với mẫu kiểm tra thực tế). Biên dịch cho `esp32:esp32:esp32`, thu Serial và đối chiếu bằng:
 
-## FFT comparison
+```bash
+python -m ml.esp32_parity verify SKETCH SERIAL OUTPUT
+```
 
-Run `python -m ml.th5_fft /path/to/TH5_HocMay.zip` to reproduce both trees, their locked-split
-scores, and the C exports. Copy `ml/generated/model.c` and `ml/generated/fft_model.c` into the
-integrated firmware assembly. The firmware supports choosing the baseline with
-`EVM_USE_FFT_MODEL=false` while still computing spectral features.
+## So sánh với cây tăng cường FFT
 
-Use `python -m ml.esp32_parity prepare artifacts/ml/fft artifacts/ml/fft_probes --fft --simulator`
-for a Wokwi-safe vector sketch. Omit `--simulator` for the private ESP32 emulator test of official
-rows.
+Chạy `python -m ml.th5_fft /duong-dan/TH5_HocMay.zip` để tái lập cả hai cây, điểm số trên các phép chia cố định và mã C xuất ra. Trong bản firmware tích hợp, có thể chuyển về cây cơ sở bằng `EVM_USE_FFT_MODEL=false` trong khi vẫn tính các đặc trưng phổ.
+
+Tạo sketch kiểm tra vector cho cây FFT bằng:
+
+```bash
+python -m ml.esp32_parity prepare artifacts/ml/fft artifacts/ml/fft_probes --fft --simulator
+```
+
+Bỏ `--simulator` khi kiểm tra bộ mẫu giữ riêng trên trình giả lập ESP32 cục bộ.

@@ -1,31 +1,17 @@
-# Wokwi raw, periodic, and event traffic
+# So sánh lưu lượng MQTT trên Wokwi (thô, định kỳ và theo sự kiện)
 
-Recorded November 27, 2026, with the same ESP32 circuit, 1 kHz synthetic X-axis
-sample grid, and command schedule. The test uses comparable windows spanning at
-least 82 simulated device seconds. Device IDs differ to isolate runs on the
-public broker. Each run has its own binary hash. A successful warmup command
-sets normal mode before the observed interval, followed by commands to switch
-to imbalance and loose mounting.
+Ghi nhận ngày 27/11/2026 trên cùng mạch ESP32, lưới lấy mẫu trục X giả lập 1 kHz và cùng lịch lệnh điều khiển, với khoảng đo tối thiểu `82 s` thiết bị mô phỏng. Mỗi phiên dùng một định danh thiết bị riêng để tránh lẫn gói trên máy môi giới công cộng và lưu kèm mã băm bản nhị phân. Một lệnh khởi động đưa thiết bị về `normal` trước khi bắt đầu đo, sau đó lần lượt chuyển sang `imbalance` và `loose`.
 
-| Publication | Device seconds | Received messages | Received payload bytes |
+| Chế độ gửi | Thời lượng thiết bị (s) | Số bản tin nhận | Tổng tải trọng nhận (B) |
 | --- | ---: | ---: | ---: |
-| 16-bit raw batches | 82.855 | 346 | 171,019 |
-| Periodic features | 82.649 | 103 | 30,810 |
-| Prediction changes and heartbeat | 82.893 | 25 | 4,527 |
+| Lô mẫu thô 16-bit | `82,855` | `346` | `171 019` |
+| Đặc trưng định kỳ | `82,649` | `103` | `30 810` |
+| Đổi lớp dự đoán + bản tin 60 s | `82,893` | `25` | `4 527` |
 
-Normalizing by device duration gives **37.79× raw-to-event** and **97.35% less
-payload**. The event subscriber received the imbalance transition, the loose
-transition, and the same loose prediction exactly 60 device seconds later.
-The raw subscriber received 324 distinct batches. Totals include status,
-commands, and ACKs, and exclude broker retention replays and wire overhead.
-The durations and counts describe Wokwi synthetic execution.
+Chuẩn hóa theo thời lượng thiết bị cho tỷ lệ giảm **`37,79×`** từ mẫu thô sang sự kiện (**giảm `97,35%`** tải trọng). Bên nhận sự kiện thu được đúng lần chuyển sang `imbalance`, lần chuyển sang `loose` và bản tin nhắc lại `loose` sau đúng `60 s` thiết bị. Phiên gửi thô nhận được `324` lô mẫu phân biệt. Tổng số đã gồm `status`, `cmd`, `ack` nhưng loại trừ gói phát lại do retain và phần tiêu đề giao thức. Số liệu phản ánh kết quả chạy mô phỏng trên Wokwi.
 
-[Result CSV](traffic.csv) · [Raw](raw.json) · [Periodic](periodic.json) · [Event](event.json)
+[CSV kết quả](traffic.csv) · [Raw](raw.json) · [Định kỳ](periodic.json) · [Sự kiện](event.json)
 
-The separate [circuit run](circuit.json) used the virtual button. It recorded
-61 consecutive healthy windows in each mode, spanning 60.093, 60.000, and
-60.000 device seconds. Samples and every C prediction are in [the circuit
-CSV](circuit-windows.csv). The virtual sample grid and real board acquisition
-are separate measurements.
+Phiên kiểm tra mạch riêng [circuit.json](circuit.json) sử dụng nút bấm ảo đã ghi nhận `61` cửa sổ hợp lệ liên tiếp cho mỗi chế độ trong `60,093 s`, `60,000 s` và `60,000 s` thiết bị. Chi tiết mẫu và dự đoán C nằm trong [circuit-windows.csv](circuit-windows.csv). Phép đo trên lưới mẫu giả lập và phép đo trên kit vật lý là hai nhóm dữ liệu độc lập.
 
-[Wokwi circuit with the loose-mount LED active](wokwi-loose.png).
+[Ảnh mạch Wokwi khi bật LED báo lỏng chân đế](wokwi-loose.png).

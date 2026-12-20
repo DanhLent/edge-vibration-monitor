@@ -1,18 +1,12 @@
-# Official TH5 two-feature tree
+# Cây quyết định cơ sở hai đặc trưng (RMS và đỉnh)
 
-Danh-authored, AI-assisted reference for Nhat to reproduce and adapt.
-The data source is the simulated TH5 pump, with one-second mean-centered features.
+Kết quả đánh giá cây cơ sở trên bộ dữ liệu rung động máy bơm mô phỏng 60 ngày (`25 920` cửa sổ 1 giây đã trừ thành phần trung bình).
 
-| Split | Depth | Tree macro F1 | Always-normal macro F1 |
-| --- | --- | --- | --- |
-| UTC chronological, test April 13–30 | 3 | 0.3557 | 0.2820 |
-| Seed 339, random whole bursts | 3 | 0.5331 | 0.2921 |
+| Phép chia | Độ sâu | Macro F1 cây | Macro F1 mốc luôn `normal` |
+| --- | ---: | ---: | ---: |
+| Theo thời gian UTC (kiểm tra 13–30/04) | `3` | `0,3557` | `0,2820` |
+| Ngẫu nhiên theo cụm (`seed = 339`) | `3` | `0,5331` | `0,2921` |
 
-The temporal tree classified 1 of 1,080 loose windows correctly and
-assigned 1,079 to imbalance. The deterministic Wokwi inputs exercise
-each C output. Physical diagnosis performance remains unknown.
+Trên tập thời gian, cây cơ sở chỉ phân loại đúng `1 / 1 080` cửa sổ lỏng chân đế (`loose`) và gán `1 079` cửa sổ còn lại sang `imbalance`. Các đầu vào tất định trên Wokwi kiểm tra đủ mọi nhánh đầu ra của hàm C. Hiệu năng chẩn đoán trên thiết bị vật lý chưa được đo.
 
-Host C and private Espressif QEMU each matched 7,776 held-out rows and 21
-threshold probes. Wokwi ESP32 matched an independent grid and 21 threshold
-probes, 12,188 total. The model export hash is the same across both ESP32
-runs. Official rows and parity inputs stay in ignored storage.
+Mã C trên máy trạm và trình giả lập riêng QEMU ESP32 đều khớp `7 776` mẫu kiểm tra kèm `21` điểm dò ngưỡng (`7 797 / 7 797`). Wokwi ESP32 khớp lưới vector độc lập kèm `21` điểm dò ngưỡng (`12 188 / 12 188`). Mã băm tệp mô hình xuất ra giống hệt nhau giữa cả hai lần chạy ESP32. Dữ liệu gốc và tệp đầu vào đối chiếu được giữ trong thư mục bỏ qua của git.
