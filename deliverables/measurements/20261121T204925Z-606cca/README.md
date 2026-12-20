@@ -10,11 +10,11 @@ Phiên chẩn đoán này dùng tham số `--mode-seconds 1 --wall-timeout 300` 
 | Chuỗi lệnh REST tuần tự | `10/10` lệnh trả ACK `done` kèm cửa sổ chế độ mới |
 | Dải độ trễ ACK ghi nhận trên dịch vụ | `871,833–1 180,456 ms` |
 | Trung vị độ trễ ACK trên dịch vụ | `1 056,005 ms` |
-| Bản tin / tải trọng nhận được ở bên quan sát | `48` / `9 176 B` |
+| Bản tin / payload nhận được ở bên quan sát | `48` / `9 176 B` |
 | Dải tần số lấy mẫu đo được | `701,9880–1 000,4560 Hz` |
 | Thời gian chạy thực (gồm bước biên dịch) | `146,914 s` |
 
-Các tệp [sampling.csv](sampling.csv), [commands.csv](commands.csv) và [traffic.csv](traffic.csv) lưu số liệu giả lập đã kiểm lược đồ. Độ trễ tính bằng mốc dịch vụ nhận ACK trừ mốc tạo lệnh; tổng tải trọng gồm cả bản tin gửi lại/retain và chưa tính phần tiêu đề giao thức. Trạng thái sẵn sàng mô hình là `false` và mọi dự đoán là `null`; tên chế độ đầu vào không phải nhãn chẩn đoán.
+Các tệp [sampling.csv](sampling.csv), [commands.csv](commands.csv) và [traffic.csv](traffic.csv) lưu số liệu giả lập đã kiểm lược đồ. Độ trễ tính bằng mốc dịch vụ nhận ACK trừ mốc tạo lệnh; tổng payload gồm cả bản tin gửi lại/retain và chưa tính phần tiêu đề giao thức. Trạng thái sẵn sàng mô hình là `false` và mọi dự đoán là `null`; tên chế độ đầu vào không phải nhãn chẩn đoán.
 
 Trạng thái phiên là `CAPTURED_PENDING_REVIEW` cho kịch bản rút ngắn. Số lần bỏ lỡ thông báo định thời vẫn tăng và cần được theo dõi thêm trong các phiên đo đầy đủ. Liên kết dự án web công khai và thao tác trên trình duyệt chưa được chạy trong phiên này; không đưa ra khẳng định về phần cứng thật, độ khớp ML, FFT hay giảm lưu lượng.
 

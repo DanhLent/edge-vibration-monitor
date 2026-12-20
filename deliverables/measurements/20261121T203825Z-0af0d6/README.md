@@ -12,10 +12,10 @@ Mã thư mục tính theo UTC; ngày thực tế tại `Asia/Ho_Chi_Minh` là 22
 | Số thông báo định thời bỏ lỡ cộng dồn cuối phiên | `331` |
 | Số lệnh thành công | `1` trong lịch `10` lệnh yêu cầu |
 | Độ trễ ACK ghi nhận trên dịch vụ | `1 931,258 ms` |
-| Bản tin / tải trọng nhận được ở bên quan sát | `46` / `13 753 B` (gồm `status`, `cmd`, `ack`) |
+| Bản tin / payload nhận được ở bên quan sát | `46` / `13 753 B` (gồm `status`, `cmd`, `ack`) |
 | Thời gian chạy thực sau khi khởi động CLI | `308,541 s` |
 
-Các tệp [sampling.csv](sampling.csv), [commands.csv](commands.csv) và [traffic.csv](traffic.csv) tuân thủ quy ước tại [docs/reporting.md](../../../docs/reporting.md). Nhịp nhận phía máy chủ khác với thời gian chạy thiết bị; tổng tải trọng chưa tính phần tiêu đề MQTT/TCP/Wi-Fi. Độ trễ lệnh tính bằng mốc cập nhật trừ mốc tạo trong cơ sở dữ liệu dịch vụ.
+Các tệp [sampling.csv](sampling.csv), [commands.csv](commands.csv) và [traffic.csv](traffic.csv) tuân thủ quy ước tại [docs/reporting.md](../../../docs/reporting.md). Nhịp nhận phía máy chủ khác với thời gian chạy thiết bị; tổng payload chưa tính phần tiêu đề MQTT/TCP/Wi-Fi. Độ trễ lệnh tính bằng mốc cập nhật trừ mốc tạo trong cơ sở dữ liệu dịch vụ.
 
 Phiên chạy bị ngắt do chạm giới hạn kết nối 5 phút của Wokwi CLI trước khi đạt 60 giây thiết bị hoặc hoàn tất các chế độ/lệnh còn lại (`BLOCKED`). Hướng xử lý tiếp theo là rà soát thông lượng mô phỏng và tình trạng trễ thông báo định thời để đáp ứng dải lấy mẫu yêu cầu.
 

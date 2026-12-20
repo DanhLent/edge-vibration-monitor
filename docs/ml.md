@@ -1,89 +1,48 @@
-# ML and FFT gates
+# Quy trình mô hình ML và mở rộng FFT
 
-Lead: Nhat. The baseline and FFT evaluation pipelines in `ml/` follow the official simulated TH5
-dataset contract with the locked April 13 UTC cutoff (`2026-04-13T00:00:00Z`). Exported C models
-and aggregate parity/metric summaries are tracked under `ml/generated/` and
-`deliverables/measurements/` (initially populated from Danh's local TH5 reference run; local replay
-by Nhat against `TH5_HocMay.zip` remains a verification step).
-The mandatory baseline remains a scikit-learn decision tree of depth ≤3 using only RMS and absolute peak.
-Read [C/feature contract](interfaces.md) before training or exporting.
+Phụ trách: Nhật. Quy chuẩn giao diện suy luận C xem tại [đặc tả giao diện](interfaces.md).
 
-## Data acceptance
+## Tổng quan mô hình và tập dữ liệu
 
-Store original and derived data under ignored `ml/datasets/`. Track only safe metadata: source and
-SHA-256, RMS/peak columns, units, axis, gravity/DC preprocessing, class mapping, time/order information,
-and original sampling rate. Inspect ranges and calibrate Dat's synthetic amplitudes and feature
-calculation to match the official data before evaluating simulation predictions. Preserve raw data.
-Missing reliable acquisition order blocks a temporal-split claim; document it and obtain clarification.
+Hệ thống đánh giá song song hai mô hình cây quyết định `scikit-learn` có độ sâu tối đa `3` (`seed = 339`) trên bộ dữ liệu rung động máy quay mô phỏng 60 ngày (`25 920` cửa sổ 1 giây, lấy mẫu 1 kHz, đã khử thành phần DC):
 
-Keep an untouched temporal test partition and record the split boundaries, acquisition grouping,
-leakage controls, and random seed in the notebook. Define the exact split after dataset inspection;
-do not fabricate chronology or mix overlapping acquisition windows across train/test.
-Compare temporal and random splits, confusion matrices in normal/imbalance/loose order, and F1 with
-an explicit averaging convention. Macro F1 is the default reporting convention. Evaluate an
-always-normal classifier on each corresponding test partition.
+1. **Cây cơ sở (bắt buộc):** chỉ dùng 2 đặc trưng miền thời gian kiểu `float32` là `rms` và `peak` (`ml/generated/model.c`).
+2. **Cây tăng cường FFT (nâng cao):** dùng 4 đặc trưng `float32` gồm `rms`, `peak`, công suất dải `20–30 Hz` (`p1x`) và `45–55 Hz` (`p2x`) trích xuất từ FFT 1 000 điểm (`ml/generated/fft_model.c`).
 
-## Export and activation
+Dữ liệu thô gốc được giữ cục bộ ngoài Git trong thư mục `ml/datasets/`. Kho mã nguồn chỉ theo dõi mã huấn luyện, notebook [ml/training.ipynb](../ml/training.ipynb) (đã xóa đầu ra), hai tệp C xuất ra tại `ml/generated/` và các bảng kết quả tổng hợp tại `deliverables/measurements/`.
 
-Keep RMS/absolute-peak input order and float32 coercion consistent with sklearn inference. Export
-actual learned thresholds with sufficient precision (17 significant decimal digits), preserve <=
-branch routing, and map tree.classes_ explicitly to the C class IDs. Do not round thresholds for display
-and then reuse the display values in C.
+## Chia tập đánh giá và chỉ tiêu chất lượng
 
-Replace only the generated model implementation and coordinated interface changes. Keep readiness
-false for deployment until actual ESP32/Python test vectors agree 100%, including held-out vectors
-and float32 values at/immediately adjacent to every threshold. Record vectors, predictions, model/data
-hashes, export settings, and device evidence in the parity table. Host C comparisons supplement
-this gate; untrained stub tests do not count as trained-model accuracy or ESP32 parity.
+Cả hai mô hình đều được đánh giá trên cùng hai phép chia 70/30 (`18 144` mẫu huấn luyện, `7 776` mẫu kiểm tra) và đối chiếu trực tiếp với bộ phân loại tham chiếu luôn dự đoán `normal`:
 
-## Advanced FFT
+- **Chia theo thời gian (UTC):** dùng mốc cắt `2026-04-13T00:00:00Z` (tập kiểm tra từ 13/04 đến 30/04) để phản ánh khả năng chịu trôi mức rung nền theo thời gian.
+- **Chia ngẫu nhiên theo cụm:** chia nguyên khối các cụm 3 cửa sổ không chồng lấn (`8 640` cụm, `seed = 339`) để tránh rò rỉ dữ liệu giữa tập huấn luyện và tập kiểm tra.
 
-Retain the mandatory two-feature tree and evaluate FFT separately. Frequency features require
-available raw signals and trustworthy timing; an RMS/peak-only table is insufficient for FFT.
-Select FFT size, sampling/window treatment, features, and evaluation after inspecting raw data.
-Compare against the mandatory baseline using compatible evaluation partitions and report MCU
-resource/timing cost plus limitations. Int8 MLP is optional and is not selected bootstrap work.
-Commit the training notebook with outputs cleared of private records, reproducible export code,
-safe evaluation summaries, and model/parity artifacts. Each member must understand their own code.
+Các chỉ số báo cáo gồm ma trận nhầm lẫn theo thứ tự `normal / imbalance / loose`, F1 từng lớp và **Macro F1** (`zero_division=0`). Tóm tắt kết quả chi tiết nằm tại [th5-model](../deliverables/measurements/th5-model/README.md) và [th5-fft](../deliverables/measurements/th5-fft/README.md).
 
-## Local scaffold and cross-platform host parity
+## Xuất mã C và kiểm chứng trùng khớp 100%
 
-The pre-TH5 synthetic generator and unit tests verify reproducibility, leakage-free group splits,
-float32 threshold boundary probing, and host C/Python parity without requiring private TH5 data.
-`ml/export_tree.py` supports both POSIX (`.so` with `-fPIC`) and Windows (`.dll` with explicit
-`FreeLibrary` handle release) host parity checks, records explicit `source` metadata in
-`parity.json`, and offers optional `prune_identical_leaves=True` while preserving byte-identical
-default exports for ESP32 parity.
+- Thứ tự tham số và ép kiểu `float32` giữ đồng nhất tuyệt đối với `scikit-learn`.
+- Ngưỡng chia nút xuất đủ 17 chữ số thập phân có nghĩa (`double`) và bảo toàn nhánh `<=` cùng ánh xạ tường minh từ `tree.classes_` sang mã lớp C (`0`, `1`, `2`).
+- Bộ đối chiếu `ml/export_tree.py` hỗ trợ kiểm tra trực tiếp trên máy trạm (`.so` trên POSIX, `.dll` trên Windows kèm giải phóng bằng `FreeLibrary`), kiểm tra toàn bộ tập kiểm tra cùng các điểm dò `float32` sát hai phía của mọi ngưỡng nút chia. Tùy chọn `prune_identical_leaves=True` cho phép gộp lá trùng nhãn; mặc định `False` bảo toàn cấu trúc nút 1–1 khớp SHA-256 với `ml/generated/`.
+- Đối chiếu trên ESP32 thật/mô phỏng (`ml/esp32_parity.py`) đã đạt tỷ lệ khớp **100%** giữa C và Python trên cả QEMU ESP32 (`7 797 / 7 797` cho cây cơ sở, `7 794 / 7 794` cho cây FFT) và Wokwi (`12 188 / 12 188` và `6 018 / 6 018`).
 
-`ml/requirements.txt` pins the separate Python 3.12 ML environment under ignored `artifacts/venvs/ml`.
-ML tests live under `ml/tests/` and run explicitly with that interpreter; the main baseline environment
-and `tests/` do not import ML packages. Generated fixtures, fitted models, C scratch outputs, and
-plots remain ignored under `artifacts/ml/`.
+## Môi trường và lệnh tái lập
 
-Use seed 339 and 12 synthetic acquisition groups, each containing ten non-overlapping one-second
-windows per provisional mode. The manifest marks source/labels/time order as temporary synthetic and
-units as provisional g. This generator order is not official acquisition chronology or diagnostic truth.
-The chronological test holds out the last four groups; the seeded random comparison also holds out
-four complete groups. No group crosses partitions. Each tree uses float32 RMS/peak and depth at most 3.
-Report normal/imbalance/loose confusion matrices, macro F1 with zero_division=0, and always-normal
-results on the identical corresponding test partitions. These numbers check pipeline operation only.
-
-Host-only C export preserves learned double thresholds (17 significant digits), <= routing, float32
-inputs, and explicit sklearn class mapping. Host parity includes held-out vectors and node-reaching
-float32 threshold probes; reference rows used to construct probes do not change held-out evaluation.
-Notebook outputs/execution counts must be cleared after local execution and before committing.
-Actual ESP32 parity and official-data readiness remain separate activation gates.
+Môi trường Python 3.12 cho phần ML được tách riêng trong thư mục bỏ qua `artifacts/venvs/ml` (để bộ kiểm thử backend/firmware chính không phụ thuộc thư viện ML). Bộ kiểm thử `ml/tests/` kiểm tra tính tái lập, không rò rỉ cụm, điểm biên `float32` và đối chiếu C/Python trên dữ liệu tổng hợp cục bộ (12 nhóm × 10 cửa sổ/chế độ, `seed = 339`) mà không cần tệp dữ liệu gốc.
 
 ```bash
-# POSIX (Linux/macOS):
+# Linux / macOS:
 python3 -m venv artifacts/venvs/ml
 artifacts/venvs/ml/bin/python -m pip install -r ml/requirements.txt
-artifacts/venvs/ml/bin/python -m ml.train --output artifacts/ml/pre-th5-scaffold
 artifacts/venvs/ml/bin/python -m unittest discover -s ml/tests -p 'test_*.py' -v
+artifacts/venvs/ml/bin/python -m ml.train --output artifacts/ml/scaffold-check
 
-# Windows (PowerShell + uv + MinGW/MSYS2 gcc):
+# Windows (PowerShell + uv + MSYS2 gcc):
 uv venv --python 3.12 artifacts/venvs/ml
 uv pip install --python artifacts/venvs/ml/Scripts/python.exe -r ml/requirements.txt
-artifacts\venvs\ml\Scripts\python.exe -m ml.train --output artifacts/ml/nhat-review
 artifacts\venvs\ml\Scripts\python.exe -m unittest discover -s ml/tests -p 'test_*.py' -v
+artifacts\venvs\ml\Scripts\python.exe -m ml.train --output artifacts/ml/scaffold-check
 ```
+
+Lệnh tái lập trên bộ dữ liệu 60 ngày và sinh sketch đối chiếu ESP32 xem thêm tại [ml/README.md](../ml/README.md).
