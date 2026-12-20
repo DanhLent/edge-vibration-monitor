@@ -7,21 +7,21 @@
       "type": "board-esp32-devkit-c-v4",
       "id": "esp",
       "top": 0,
-      "left": 0,
+      "left": 67,
       "attrs": {}
     },
     {
       "type": "wokwi-mpu6050",
       "id": "imu",
-      "top": -70,
-      "left": -190,
+      "top": -108,
+      "left": 222,
       "attrs": {}
     },
     {
       "type": "wokwi-pushbutton",
       "id": "mode",
-      "top": 190,
-      "left": -180,
+      "top": 146,
+      "left": 242,
       "attrs": {
         "color": "blue",
         "label": "MODE"
@@ -30,8 +30,8 @@
     {
       "type": "wokwi-led",
       "id": "green",
-      "top": -70,
-      "left": 240,
+      "top": 46,
+      "left": -101,
       "attrs": {
         "color": "green"
       }
@@ -39,9 +39,9 @@
     {
       "type": "wokwi-resistor",
       "id": "r0",
-      "top": -5,
-      "left": 180,
-      "rotate": 90,
+      "top": 82.35,
+      "left": -49,
+      "rotate": 0,
       "attrs": {
         "value": "220"
       }
@@ -49,8 +49,8 @@
     {
       "type": "wokwi-led",
       "id": "yellow",
-      "top": 15,
-      "left": 240,
+      "top": 91,
+      "left": -101,
       "attrs": {
         "color": "yellow"
       }
@@ -58,9 +58,9 @@
     {
       "type": "wokwi-resistor",
       "id": "r1",
-      "top": 80,
-      "left": 180,
-      "rotate": 90,
+      "top": 127.35,
+      "left": -49,
+      "rotate": 0,
       "attrs": {
         "value": "220"
       }
@@ -68,8 +68,8 @@
     {
       "type": "wokwi-led",
       "id": "red",
-      "top": 100,
-      "left": 240,
+      "top": 136,
+      "left": -101,
       "attrs": {
         "color": "red"
       }
@@ -77,9 +77,9 @@
     {
       "type": "wokwi-resistor",
       "id": "r2",
-      "top": 165,
-      "left": 180,
-      "rotate": 90,
+      "top": 172.35,
+      "left": -49,
+      "rotate": 0,
       "attrs": {
         "value": "220"
       }
@@ -102,97 +102,172 @@
       "imu:VCC",
       "esp:3V3",
       "red",
-      []
+      [
+        "v-45.78",
+        "h-256.4",
+        "v176.8",
+        "h31.61102"
+      ]
     ],
     [
       "imu:GND",
       "esp:GND.1",
       "black",
-      []
+      [
+        "v-63.78",
+        "h-424.8",
+        "v401",
+        "h193",
+        "v-81.4",
+        "h16.61102"
+      ]
     ],
     [
       "imu:SDA",
       "esp:21",
       "green",
-      []
+      [
+        "v-17.78",
+        "h-59.6",
+        "v196.8",
+        "h-40.2378"
+      ]
     ],
     [
       "imu:SCL",
       "esp:22",
       "blue",
-      []
+      [
+        "v-29.78",
+        "h-58.2",
+        "v180",
+        "h-51.2378"
+      ]
     ],
     [
       "imu:AD0",
       "esp:GND.1",
       "black",
-      []
+      [
+        "v-54.78",
+        "h-365.9",
+        "v392",
+        "h182",
+        "v-81.4",
+        "h16.61102"
+      ]
     ],
     [
       "mode:1.l",
       "esp:18",
       "blue",
-      []
+      [
+        "h-19",
+        "v-53.4",
+        "h-55.2378"
+      ]
     ],
     [
       "mode:2.l",
       "esp:GND.1",
       "black",
-      []
+      [
+        "h-12",
+        "v57",
+        "h-175",
+        "v-81.4",
+        "h16.61102"
+      ]
     ],
     [
       "esp:25",
-      "r0:1",
+      "r0:2",
       "green",
-      []
+      [
+        "h-50.61102",
+        "v-17.6",
+        "h-11.2"
+      ]
     ],
     [
-      "r0:2",
+      "r0:1",
       "green:A",
       "green",
-      []
+      [
+        "h-27"
+      ]
     ],
     [
       "green:C",
       "esp:GND.2",
       "black",
-      []
+      [
+        "h-19",
+        "v-108",
+        "h289",
+        "v48.8",
+        "h-16.2378"
+      ]
     ],
     [
       "esp:26",
-      "r1:1",
+      "r1:2",
       "yellow",
-      []
+      [
+        "h-41.61102",
+        "v17.8",
+        "h-20.2"
+      ]
     ],
     [
-      "r1:2",
+      "r1:1",
       "yellow:A",
       "yellow",
-      []
+      [
+        "h-27"
+      ]
     ],
     [
       "yellow:C",
       "esp:GND.2",
       "black",
-      []
+      [
+        "h-19",
+        "v-153",
+        "h289",
+        "v48.8",
+        "h-16.2378"
+      ]
     ],
     [
       "esp:27",
-      "r2:1",
+      "r2:2",
       "red",
-      []
+      [
+        "h-32.61102",
+        "v53.2",
+        "h-29.2"
+      ]
     ],
     [
-      "r2:2",
+      "r2:1",
       "red:A",
       "red",
-      []
+      [
+        "h-27"
+      ]
     ],
     [
       "red:C",
       "esp:GND.2",
       "black",
-      []
+      [
+        "h-19",
+        "v-198",
+        "h289",
+        "v48.8",
+        "h-16.2378"
+      ]
     ]
   ],
   "dependencies": {}

@@ -1,113 +1,45 @@
-# Hardware, acquisition, and Wokwi
+# Phần cứng, thu thập tín hiệu và mô phỏng Wokwi
 
-Lead: Dat. Shared feature definitions and JSON behavior live in [interfaces](interfaces.md).
+Phụ trách: Đạt. Định nghĩa đặc trưng và cấu trúc bản tin JSON xem tại [đặc tả giao diện](interfaces.md).
 
-| Component | Connection |
+## Sơ đồ kết nối
+
+| Linh kiện | Kết nối trên ESP32 DevKit C v4 |
 | --- | --- |
-| MPU6050 | SDA 21, SCL 22, 3.3 V, GND, AD0 to GND; address 0x68 |
-| Mode button | GPIO 18 to GND; INPUT_PULLUP, 30 ms debounce |
-| Normal / imbalance / loose LEDs | GPIO 25 / 26 / 27 through individual 220 Ω resistors to anodes; cathodes to GND |
+| MPU6050 | `SDA = GPIO 21`, `SCL = GPIO 22`, `VCC = 3.3 V`, `GND`, `AD0 = GND` (địa chỉ I2C `0x68`) |
+| Nút nhấn `MODE` | `GPIO 18` nối `GND`; chế độ `INPUT_PULLUP`, chống dội 30 ms |
+| LED Xanh / Vàng / Đỏ | `GPIO 25` / `GPIO 26` / `GPIO 27` qua 3 điện trở riêng `220 Ω` tới cực dương; cực âm nối `GND` |
 
-Use one ESP32 DevKit C v4 and the supplied diagram. OLED is deferred.
-The MPU6050 is configured for ±4 g and 8,192 counts/g, 1 kHz output, a 184 Hz
-accelerometer filter, and 400 kHz I²C. Physical acquisition uses a dedicated timer
-and sampling task. A failed physical read discards the partial window.
+Sơ đồ mạch Wokwi lưu tại `firmware/diagram.json` (đồng bộ trực tiếp với mạch hiển thị trong báo cáo và dự án Wokwi công khai). Màn hình OLED là tùy chọn mở rộng và chưa sử dụng trong bản hiện tại.
 
-Wokwi builds each one-second synthetic window at 1,000 uniformly spaced virtual
-sample positions. It probes the static MPU6050 once per window for health and
-keeps physical I²C out of the synthetic sampling loop. This follows the TH5
-starter's simulated sampling convention. The generated rate describes the
-virtual signal grid. Device uptime in Serial identifies actual processing cadence.
+## Thu thập mẫu 1 kHz và chế độ mô phỏng
 
-The three deterministic profiles use quantized 25 Hz waves with sparse
-transients. Their centered RMS/peak pairs in g are approximately 0.0946/0.2534,
-0.1644/0.3514, and 0.1336/0.3263 for normal, imbalance, and loose mounting.
-Changing mode discards the partial old window. A debounced button and MQTT
-commands change the input mode. Diagnosis LEDs follow the generated tree result.
+- **Đường đo vật lý (MPU6050):** Cấu hình thang đo `±4 g` (`8,192` LSB/g), tần số đầu ra `1 kHz`, bộ lọc thông thấp số gia tốc `184 Hz` và I2C `400 kHz`. Tác vụ lấy mẫu chuyên biệt trên nhân 1 nhận thông báo từ `esp_timer` mỗi `1 000 µs` và chỉ đọc 2 byte gia tốc trục X (`0x3B–0x3C`). Nếu đọc I2C thất bại, cửa sổ đang thu sẽ bị hủy bỏ.
+- **Đường mô phỏng trên Wokwi (`EVM_USE_SYNTHETIC=true`):** Mỗi cửa sổ 1 giây dựng đủ `1 000` mẫu trên lưới thời gian ảo 1 kHz và chỉ thăm dò I2C của MPU6050 một lần mỗi cửa sổ để báo trạng thái sức khỏe cảm biến.
+- **Ba dạng sóng kích thích tất định:** Gồm sóng cơ bản 25 Hz, hài bậc 2 (50 Hz) và xung thưa chu kỳ 200 mẫu (lượng tử hóa theo thang `8,192` LSB/g). Cặp đặc trưng RMS / đỉnh đã khử DC xấp xỉ:
+  - `normal`: `0,095 g` / `0,252 g`
+  - `imbalance`: `0,164 g` / `0,350 g`
+  - `loose`: `0,133 g` / `0,326 g`
+- **Điều khiển chế độ và LED:** Đổi chế độ qua nút nhấn `MODE` (chống dội 30 ms bằng `button.h`) hoặc lệnh MQTT `/cmd` sẽ hủy cửa sổ cũ đang dở. Ba LED phản ánh trực tiếp lớp dự đoán từ cây quyết định khi `samplingOk && window.modelReady`.
 
-The default build publishes an initial feature window, prediction changes, and a
-60-device-second feature heartbeat. Status publishes independently, including a
-five-device-second presence interval. A 20-second MQTT keepalive and frequent
-status updates accommodate the difference between Wokwi and broker wall clocks.
-SNTP starts after association and has three server choices. After reconnect the newest
-complete snapshot is sent. QoS 0 allows loss and the next heartbeat refreshes it.
-A local scratch config can set `EVM_PUBLISH_MODE` to 1 for periodic feature
-measurements or 2 for the synthetic raw baseline. The raw baseline publishes four
-250-sample little-endian int16 batches per second. Each starts with an 8-byte boot
-ID, 4-byte window ID, 4-byte uptime, and one-byte batch index.
+## Chế độ phát MQTT và cấu hình biên dịch
 
-## Wokwi verification gate
+Mặc định (`EVM_PUBLISH_MODE=0`, chế độ Event): phát cửa sổ đầu tiên sau khi kết nối, phát ngay khi nhãn dự đoán thay đổi và gửi bản tin nhắc định kỳ mỗi 60 giây thiết bị (`FEATURE_HEARTBEAT_MS = 60000`). Bản tin `/status` phát độc lập với chu kỳ 5 giây (`STATUS_HEARTBEAT_MS = 5000`) và MQTT keepalive 20 giây. Đồng hồ SNTP tự khởi chạy sau khi kết nối Wi-Fi với 3 máy chủ NTP dự phòng.
 
-Copy `firmware/` into an ESP32 Arduino Wokwi project with sketch.ino as the main sketch, the supplied
-diagram.json and libraries.txt. Run at least 60 seconds in each input mode; record actual rates,
-window durations/counts, missed timer notifications, sensor health, and MQTT behavior in CSV.
-Exercise button bounce, dashboard commands, clock synchronization, and broker reconnects. Validate
-captured device JSON with the backend codec and check current mode does not revert on an old window.
-State whether readings are synthetic or physical. A compiled sketch and host tests are not runtime evidence.
+Các macro cấu hình trong `firmware/config.h` (có thể ghi đè cục bộ bằng tệp `config.local.h` không theo dõi trên Git, dựa theo `config.local.h.example`):
+- `EVM_PUBLISH_MODE`: `0` (sự kiện — mặc định), `1` (định kỳ 1 s), `2` (gửi mẫu thô — chỉ dùng cho thử nghiệm đối chứng lưu lượng; chia 1 000 mẫu `int16` little-endian thành 4 lô 250 mẫu, mỗi gói 517 byte gồm 8 B `boot_id` + 4 B `window_id` + 4 B `uptime_ms` + 1 B chỉ số lô + 500 B mẫu).
+- `EVM_USE_SYNTHETIC`: `true` trên Wokwi; đặt `false` khi triển khai trên kit ESP32 + MPU6050 thật.
+- `EVM_ENABLE_FFT` (`true`) và `EVM_USE_FFT_MODEL` (`true`): bật/tắt khối trích xuất phổ FFT và lựa chọn giữa cây FFT với cây RMS/đỉnh cơ sở.
 
-## Physical-kit gate
+## Mở rộng FFT 1 000 điểm trên ESP32
 
-Copy `config.local.h.example` to ignored `config.local.h`, set credentials and EVM_USE_SYNTHETIC=false,
-and rebuild. Confirm official TH5 axis/units/preprocessing first. Verify IMU initialization, rate,
-mounting/orientation, zero-motion/DC behavior, disconnection faults, and physical signal limits.
-Capture hardware evidence and classify limitations before claiming physical diagnosis accuracy.
-Keep raw uniformly sampled signals and timing evidence for FFT evaluation; frames with sampling
-gaps require an explicit handling policy and cannot silently be treated as uniformly sampled data.
+Thuật toán FFT hỗn hợp cơ số 2/5 trên đúng `1 000` mẫu (`firmware/fft.cpp`) tính phổ một phía trên khung 1 giây đã khử DC (cửa sổ chữ nhật), sau đó cộng công suất hai dải tần `20–30 Hz` (`p1x`) và `45–55 Hz` (`p2x`) theo hệ số `2/N²`.
 
-## Acquisition and tuning notes
+Trên đường đo vật lý, tác vụ lấy mẫu giữ nguyên giá trị `int16_t` gốc (`rawX`) để tránh tràn số khi quy đổi ở `+4 g`, chỉ bàn giao sang bộ đệm đôi cho khối FFT khi cửa sổ đủ `1 000` mẫu, thời lượng nằm trong `1,000–1,002 s`, không phát sinh thêm `missed_samples` và không có khoảng cách giữa hai mẫu vượt quá `1,5 ms`. Nếu khung không đạt điều kiện, hệ thống giữ lại dự đoán từ cây cơ sở RMS/đỉnh (`applyBaselinePrediction()`) và đặt `spectrum = null`.
 
-The initial tuning and FFT implementation was adapted from Danh’s AI-assisted reference handoff.
-X-axis acquisition requests only its two bytes. The 30 ms press-only debounce helper is shared with
-host tests. Sampling readiness remains false unless task creation, timer creation, and start succeed.
+Kiểm tra sai số phổ với NumPy nằm tại `tests/fft/replay.py` (kết quả QEMU lưu ở [raw-feature-parity.json](../deliverables/measurements/wokwi-fft/raw-feature-parity.json)); phép đo định thời 1 kHz cô lập nằm tại `tests/fft/timer_benchmark.ino`.
 
-The earlier 331 missed notifications include 303 in the first window and only 28 later. Starting
-sampling after synchronous network initialization addresses a plausible startup cause; a before/after
-device measurement is required before claiming that cause proven. Startup losses and contiguous-window
-steady losses must be reported separately, alongside device-time/wall-time throughput.
+## Triển khai trên Wokwi và phần cứng thật
 
-Candidate settings are 1000 Hz / 184 Hz bandwidth (divider 0), 500 / 94 (divider 1), 250 / 94
-(divider 3), and 200 / 44 (divider 4). Each bandwidth is below its Nyquist frequency, but the filter
-is not a brick-wall antialias filter. The 3 ms impulses are not band-limited and become under-resolved
-at lower rates; 44 Hz bandwidth attenuates the physical 50 Hz harmonic. Synthetic waves bypass the
-IMU filter and retain provisional amplitudes. Official TH5 calibration and physical verification remain required.
-
-Use two device seconds per mode and ten commands for bounded candidate diagnostics; shortened runs
-do not pass the 60-second gate. Commit candidate firmware before capture, use sibling local trial
-commits, and adopt only a measured selected configuration into the draft history. Do not spend quota
-on a rate sweep if the service produces no boot output; retain 1000 Hz until comparative data exists.
-
-### Bounded continuation — 2026-11-24
-The unchanged-main two-second diagnostic produced 21 comparison windows and ten successful automatic commands. Contiguous same-mode steady windows measured 998.1027–1000.007 Hz with nine missed ticks (0.08180%); the first window reported 301 startup missed ticks. Device/receiver span ratio was 0.16547 device seconds per wall second. This baseline is synthetic; startup and transition loss are reported separately.
-
-Four sibling local settings trials were prepared. The 1000/184 Hz trial compiled but stopped before boot Serial and yielded no sampling data. Stop-on-zero-boot prevented 500/94, 250/94, 200/44 and the 60-second attempt. All temporary refs were deleted, no trial was adopted, and the original 1000 Hz configuration remains.
-
-Once simulator boot is reliable, select the highest candidate that completes all three modes and ten commands, keeps each steady measured rate within 5% of nominal, and drops at most 1% of steady ticks. Require contiguous same-mode windows in every mode; exclude and report startup/transition losses. Short-run qualification does not replace the 60-device-second-per-mode or physical/TH5 calibration gates.
-
-## FFT extension
-
-The 1,000-point mixed-radix FFT uses a centered, rectangular one-second
-X-axis frame at 1 kHz. It sums inclusive 1 Hz bins 20–30 and 45–55 with
-single-sided scaling 2/N². Wokwi uses the virtual 1 kHz grid. Physical
-acquisition hands off a preallocated buffer only for 1,000 samples,
-a 1.000–1.002 s duration, no new missed notifications, and no gap over 1.5 ms.
-The loop computes the FFT using the other buffer. An invalid frame
-falls back to the mandatory RMS/peak tree and reports null spectrum.
-
-Set `EVM_USE_FFT_MODEL=false` to keep spectral telemetry with baseline
-inference. Set `EVM_ENABLE_FFT=false` for the v1 time-domain path.
-Copy Nhat's two generated C files into the private assembled sketch for
-trained inference.
-
-`firmware/model.c` and `firmware/fft_model.c` remain unavailable stubs on `main`; copy Nhat’s two
-generated C files into a private assembled sketch for trained inference. On the physical path,
-`acquireSamples()` preserves exact `int16_t` `rawX` counts for FFT frames (avoiding float-rescaling
-overflow at +4 g) and evaluates the mandatory RMS/peak baseline via `applyBaselinePrediction()`
-before optional FFT handoff, so rejected frames or `EVM_USE_FFT_MODEL=false` keep baseline
-predictions when the baseline model is linked. Incomplete raw batch publishes log the failed batch
-index on Serial.
-
-`tests/fft/replay.py` verifies the private raw trace against NumPy; the consolidated QEMU summary is
-at [raw-feature-parity.json](../deliverables/measurements/wokwi-fft/raw-feature-parity.json).
-`tests/fft/timer_benchmark.ino` compares a 1 kHz timer under Wokwi load.
-The virtual-sample run and timer benchmark exercise separate paths.
-Physical MPU6050 acquisition timing awaits hardware.
+- **Wokwi:** Dự án công khai tại https://wokwi.com/projects/483913758919446529 đã nạp đủ 17 tệp từ `firmware/` cùng hai cây C đã huấn luyện từ `ml/generated/{model.c,fft_model.c}`.
+- **Kit phần cứng thật:** Sao chép `firmware/config.local.h.example` thành `firmware/config.local.h`, khai báo Wi-Fi/broker và đặt `EVM_USE_SYNTHETIC=false`, sau đó biên dịch lại. Hiệu năng thực tế trên động cơ vật lý và mức tiêu thụ năng lượng cần được đo kiểm riêng so với môi trường mô phỏng.

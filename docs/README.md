@@ -1,17 +1,14 @@
-# Project specifications
+# Danh mục đặc tả kỹ thuật
 
-Read the specifications affected by your task.
+Đọc tài liệu tương ứng với phân hệ cần kiểm tra hoặc thay đổi:
 
-| Specification | Read for | Lead |
+| Tài liệu | Phạm vi | Phụ trách |
 | --- | --- | --- |
-| [Course requirements](requirements.md) | Course constraints, deliverables, grading | All |
-| [Interfaces](interfaces.md) | MQTT, REST, window identity, C inference | All affected leads |
-| [ML and FFT](ml.md) | Dataset acceptance, training, export, evaluation | Nhat |
-| [Hardware and Wokwi](hardware.md) | Acquisition, wiring, simulation, deployment | Dat |
-| [Reporting and evidence](reporting.md) | Measurement conventions and submission formatting | Danh coordinates; all contribute |
-| [Git workflow](workflow.md) | Ownership, branches, review, onboarding | Danh |
+| [Yêu cầu đề tài](requirements.md) | Ràng buộc môn học, chỉ tiêu đánh giá, sản phẩm nộp | Cả nhóm |
+| [Giao diện và giao thức](interfaces.md) | Kênh MQTT, REST API, định danh cửa sổ, chữ ký suy luận C | Cả nhóm |
+| [Mô hình ML và FFT](ml.md) | Quy trình dữ liệu, huấn luyện cây, xuất mã C và đối chiếu | Nhật |
+| [Phần cứng và Wokwi](hardware.md) | Sơ đồ nối dây, lấy mẫu 1 kHz, mô phỏng Wokwi và FFT nhúng | Đạt |
+| [Quy ước đo và báo cáo](reporting.md) | Định dạng CSV/JSON, phương pháp đo lưu lượng và tái lập | Danh |
+| [Quy trình Git và kiểm thử](workflow.md) | Phân công, nhánh, CI và lệnh tái lập kiểm thử | Danh |
 
-`requirements.md` preserves the relevant workbook text and omits student IDs and email addresses.
-See `workflow.md` for current roles and ownership. The original
-workbook remains private because it includes other groups.
-Update the owning specification together with behavior changes; link it from entry-point READMEs.
+`requirements.md` trích nguyên văn nội dung đề tài E2 (đã ẩn MSSV và email). Khi thay đổi hành vi của phân hệ nào, cần cập nhật đồng thời tài liệu đặc tả tương ứng.

@@ -6,28 +6,41 @@ Nút ESP32 lấy mẫu gia tốc trục X từ cảm biến MPU6050 ở tần s�
 
 - **Mã nguồn GitHub:** https://github.com/DanhLent/edge-vibration-monitor
 - **Mô phỏng Wokwi:** https://wokwi.com/projects/483913758919446529
-- **Video demo (3–5 phút):** *Đang cập nhật*
+- **Video demo:** *Đang cập nhật*
 
 ## Kết quả chính
 
 | Chỉ tiêu | Mốc tham chiếu | Cây RMS/đỉnh | Cây tăng cường FFT |
 | --- | ---: | ---: | ---: |
-| Macro F1 theo thời gian (bộ 60 ngày, 25 920 cửa sổ) | Luôn `normal` (`0,2820`) | `0,3557` | `0,7591` |
-| Macro F1 ngẫu nhiên theo cụm (8 640 cụm 3 cửa sổ, không chồng lấn) | Luôn `normal` (`0,2921`) | `0,5331` | `0,7986` |
+| Macro F1 theo thời gian (tập kiểm tra `7 776` / tổng `25 920` cửa sổ, 60 ngày) | Luôn `normal` (`0,2820`) | `0,3557` | `0,7591` |
+| Macro F1 ngẫu nhiên theo cụm (tập kiểm tra `7 776` cửa sổ từ `8 640` cụm 3 cửa sổ) | Luôn `normal` (`0,2921`) | `0,5331` | `0,7986` |
 | Recall lớp lỏng chân đế trên tập thời gian (`1 080` cửa sổ) | `0 / 1 080` | `1 / 1 080` | `1 080 / 1 080` (`100%`) |
 | Mức khớp dự đoán C so với Python (Wokwi & QEMU ESP32) | — | `100%` | `100%` |
 | Giảm tốc độ payload MQTT so với gửi mẫu thô (Wokwi) | Bản chạy mẫu thô tương ứng | `37,79×` (`−97,35%`) | `34,13×` (`−97,07%`) |
 
 Số liệu chi tiết: [đánh giá mô hình và FFT](deliverables/measurements/th5-fft/README.md), [lưu lượng cây cơ sở](deliverables/measurements/wokwi-th5-traffic/README.md), [lưu lượng và thời gian chạy FFT](deliverables/measurements/wokwi-fft/README.md), [quy trình huấn luyện và xuất mã C](ml/README.md).
 
+## Cấu trúc kho mã nguồn
+
+```text
+edge-vibration-monitor/
+├── firmware/       # Mã nguồn ESP32 (Arduino), sơ đồ Wokwi diagram.json và libraries.txt
+├── ml/             # Huấn luyện cây quyết định, FFT, đối chiếu C/Python và 2 tệp C tại ml/generated/
+├── backend/        # Dịch vụ FastAPI/SQLite, bộ giải mã MQTT và bảng điều khiển web
+├── deliverables/   # Số liệu đo CSV/JSON và ảnh chụp kiểm chứng dashboard/Wokwi
+├── docs/           # Đặc tả giao thức, phần cứng, mô hình và quy trình kiểm thử
+├── scripts/        # Công cụ cài Arduino CLI, biên dịch kiểm thử và đo lưu lượng Wokwi
+└── tests/          # Bộ kiểm thử tự động cho firmware, backend, MQTT và tài liệu
+```
+
 ## Phần cứng và kênh MQTT
 
 - **Sơ đồ chân:** MPU6050 nối `SDA=GPIO 21`, `SCL=GPIO 22`, `AD0=GND` (`0x68`, I2C 400 kHz); nút `MODE` nối `GPIO 18` (`INPUT_PULLUP`); LED xanh/vàng/đỏ nối `GPIO 25/26/27` qua điện trở `220 Ω`.
 - **Kênh MQTT** (tiền tố `ce339/N06/e2/esp32-01`):
-  - `/telemetry` — QoS 0, không giữ (retain); dữ liệu đặc trưng và lớp dự đoán.
-  - `/status` — bản tin trực tuyến giữ (retain) kèm di chúc LWT QoS 1.
-  - `/cmd` — QoS 1, không giữ; lệnh đổi chế độ mô phỏng kèm hạn TTL 15 s.
-  - `/ack` — QoS 0, không giữ; xác nhận thực thi theo mã lệnh.
+  - `/telemetry` — QoS 0, không retain; dữ liệu đặc trưng và lớp dự đoán.
+  - `/status` — QoS 0, retain, kèm bản tin LWT (Last Will and Testament) QoS 1.
+  - `/cmd` — QoS 1, không retain; lệnh đổi chế độ mô phỏng kèm TTL 15 s.
+  - `/ack` — QoS 0, không retain; xác nhận thực thi theo mã lệnh.
 
 Đặc tả đầy đủ lược đồ dữ liệu và tiêu chí phần cứng nằm tại [docs/interfaces.md](docs/interfaces.md) và [docs/hardware.md](docs/hardware.md).
 
@@ -43,22 +56,29 @@ python3 -m venv .venv
 
 Biến môi trường tùy chọn: `MQTT_HOST` (mặc định `test.mosquitto.org`), `MQTT_PORT` (`1883`), `DB_PATH` (`artifacts/iot.db`), `API_PORT` (`8000`), `COMMAND_TTL` (`15`).
 
-2. **Nạp mô phỏng Wokwi:** Mở `firmware/sketch.ino`, `firmware/diagram.json` và `firmware/libraries.txt` trong dự án ESP32 Arduino trên Wokwi, hoặc biên dịch cục bộ bằng:
+2. **Chạy trên Wokwi hoặc biên dịch firmware cục bộ:**
+   - Mở trực tiếp dự án mô phỏng công khai tại https://wokwi.com/projects/483913758919446529 (đã nạp đủ 17 tệp và tích hợp 2 cây C từ `ml/generated/`), hoặc tạo dự án ESP32 Arduino mới với toàn bộ 17 tệp trong `firmware/` (gồm `sketch.ino`, `diagram.json`, `libraries.txt` và 14 tệp `.h`/`.c`/`.cpp`, không chép `config.local.h.example`).
+   - Biên dịch cục bộ bằng Arduino CLI (cài bộ công cụ cục bộ vào `.tools/` trước nếu máy chưa có):
 
 ```bash
-.venv/bin/python scripts/check_firmware.py --cli arduino-cli
+bash scripts/setup_arduino.sh
+.venv/bin/python scripts/check_firmware.py --cli .tools/arduino-cli
 ```
 
-3. **Chạy kiểm thử tự động** (xem thêm [docs/workflow.md](docs/workflow.md#reproduce-checks) và [ml/README.md](ml/README.md)):
+3. **Chạy kiểm thử tự động** (xem thêm [docs/workflow.md](docs/workflow.md) và [ml/README.md](ml/README.md)):
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v
 node scripts/check_dashboard.js
-.venv/bin/python scripts/check_firmware.py --cli arduino-cli
+.venv/bin/python scripts/check_firmware.py --cli .tools/arduino-cli
 ```
 
 ## Ghi chú
 
-Trên nhánh `main` hiện tại, khối lấy mẫu `±4 g`, khử DC và FFT 1 000 điểm đã có trong `firmware/`, trong khi `firmware/model.c` và `firmware/fft_model.c` vẫn là khung chờ chưa tích hợp suy luận trực tiếp trên nhánh `main` (hai cây đã huấn luyện nằm tại `ml/generated/`). Bản mô phỏng công khai trên Wokwi đã tích hợp hai cây C xuất từ `ml/generated/{model.c,fft_model.c}`, trong khi `firmware/` trên nhánh `main` giữ khung chờ để bảo toàn bộ kiểm thử tự động và số đo tài nguyên trong báo cáo.
+Bản mô phỏng công khai trên Wokwi tích hợp sẵn hai cây C từ `ml/generated/{model.c,fft_model.c}`, trong khi `firmware/` trên nhánh `main` giữ hai tệp khung chờ để bộ kiểm thử tự động và số liệu tài nguyên (`RAM tĩnh 72 916 B`) luôn khớp với báo cáo.
 
-Thành viên: Lê Nguyễn Thành Danh, Nguyễn Tiến Đạt, Trần Minh Nhật.
+## Nhóm thực hiện (CE339 — Nhóm N06)
+
+- Lê Nguyễn Thành Danh — 23520241
+- Nguyễn Tiến Đạt — 23520263
+- Trần Minh Nhật — 23521100

@@ -131,8 +131,12 @@ class FirmwareTests(unittest.TestCase):
         for pin, endpoint in (("SDA_PIN", "imu:SDA"), ("SCL_PIN", "imu:SCL"), ("BUTTON_PIN", "mode:1.l")):
             self.assertIn(frozenset(("esp:" + pins[pin], endpoint)), edges)
         for i, (pin, color) in enumerate((("GREEN_LED", "green"), ("YELLOW_LED", "yellow"), ("RED_LED", "red"))):
-            self.assertIn(frozenset(("esp:" + pins[pin], f"r{i}:1")), edges)
-            self.assertIn(frozenset((f"r{i}:2", f"{color}:A")), edges)
+            resistor_pins = (f"r{i}:1", f"r{i}:2")
+            direct = (frozenset(("esp:" + pins[pin], resistor_pins[0])) in edges
+                      and frozenset((resistor_pins[1], f"{color}:A")) in edges)
+            reversed_pins = (frozenset(("esp:" + pins[pin], resistor_pins[1])) in edges
+                             and frozenset((resistor_pins[0], f"{color}:A")) in edges)
+            self.assertTrue(direct or reversed_pins, f"LED {color} resistor r{i} wiring mismatch")
             resistor = next(part for part in diagram["parts"] if part["id"] == f"r{i}")
             self.assertEqual(resistor["attrs"]["value"], "220")
         self.assertEqual({part["type"] for part in diagram["parts"]},

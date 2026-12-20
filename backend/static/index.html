@@ -37,7 +37,7 @@ canvas{display:block;width:100%;height:255px;margin-top:14px}pre{white-space:pre
 <section><div class="row spread"><h2>Recent measurements</h2><select id="field" aria-label="Chart feature"><option value="rms">RMS</option><option value="peak">Peak</option><option value="crest_factor">Crest factor</option><option value="p1x">20–30 Hz (g²)</option><option value="p2x">45–55 Hz (g²)</option></select></div>
 <p class="muted">Last five minutes · timestamps recorded by the backend</p><canvas id="chart" width="760" height="255" hidden></canvas><p id="emptyChart" class="muted">No samples yet</p></section>
 <section>
-<h2>Diagnosis</h2><p id="prediction">Model unavailable</p><p id="modelNote" class="muted">The official dataset and trained ESP32 tree are still required.</p>
+<h2>Diagnosis</h2><p id="prediction">Model unavailable</p><p id="modelNote" class="muted">Waiting for model status from device.</p>
 <h2 style="margin-top:26px">Simulation control</h2><p id="modeInfo" class="muted">No simulation source connected.</p>
 <div class="row"><select id="mode" aria-label="Simulation mode"><option value="normal">Normal</option><option value="imbalance">Imbalance</option><option value="loose">Loose mounting</option></select><button id="apply" disabled>Apply mode</button></div>
 <p id="commandState" class="muted" role="status"></p>
