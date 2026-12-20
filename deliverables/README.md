@@ -1,19 +1,16 @@
-# Submission evidence
+# Minh chứng kết quả thực nghiệm
 
-## TH5 and Wokwi results
+## Kết quả mô hình và mô phỏng Wokwi
 
-| Evidence | Files |
+| Nhóm minh chứng | Tệp chi tiết |
 | --- | --- |
-| Simulated TH5 model evaluation and ESP32 parity | [RMS/peak tree](measurements/th5-model/README.md), [FFT tree](measurements/th5-fft/README.md) |
-| Wokwi circuit, traffic, and runtime measurements | [RMS/peak build](measurements/wokwi-th5-traffic/README.md), [FFT build](measurements/wokwi-fft/README.md) |
-| Dashboard control and telemetry | [RMS/peak capture](dashboard/wokwi-th5/README.md), [FFT capture](dashboard/wokwi-fft/README.md) |
+| Đánh giá mô hình trên bộ dữ liệu rung động mô phỏng và đối chiếu ESP32 | [Cây RMS/đỉnh](measurements/th5-model/README.md), [Cây tăng cường FFT](measurements/th5-fft/README.md) |
+| Đo mạch mô phỏng Wokwi, lưu lượng MQTT và thời gian chạy | [Bản RMS/đỉnh](measurements/wokwi-th5-traffic/README.md), [Bản FFT](measurements/wokwi-fft/README.md) |
+| Kiểm chứng điều khiển và dữ liệu trên giao diện web | [Bản ghi RMS/đỉnh](dashboard/wokwi-th5/README.md), [Bản ghi FFT](dashboard/wokwi-fft/README.md) |
 
-## Provisional CLI captures
+## Các bản ghi CLI giai đoạn đầu
 
-- [20261121T203825Z-0af0d6](measurements/20261121T203825Z-0af0d6/README.md) records synthetic
-  telemetry and one successful mode command on the bootstrap build.
-- [20261121T204925Z-606cca](measurements/20261121T204925Z-606cca/README.md) records three modes and
-  ten successful commands with one-second holds. The required hold is 60 seconds per mode.
+- [20261121T203825Z-0af0d6](measurements/20261121T203825Z-0af0d6/README.md) ghi nhận dữ liệu giả lập và 1 lệnh đổi chế độ thành công trên bản firmware khởi đầu (dừng do chạm giới hạn kết nối 5 phút của CLI).
+- [20261121T204925Z-606cca](measurements/20261121T204925Z-606cca/README.md) ghi nhận 3 chế độ và 10/10 lệnh thành công theo lịch rút ngắn 1 giây mỗi chế độ (không thay thế yêu cầu giữ 60 giây).
 
-Use `measurements/` for small CSVs, `reports/` for final PDFs, and `slides/` for presentation files.
-Publish large videos as GitHub release assets. See the [reporting specification](../docs/reporting.md).
+Thư mục `measurements/` lưu các tệp CSV/JSON gọn nhẹ, `reports/` dùng cho PDF báo cáo và `slides/` dùng cho bộ trình chiếu. Xem quy ước lưu trữ tại [docs/reporting.md](../docs/reporting.md).

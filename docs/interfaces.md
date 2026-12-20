@@ -49,9 +49,11 @@ over inclusive bins 20–30 and 45–55. `model_variant` is `fft` for an FFT tre
 prediction, `baseline` for an RMS/peak prediction, and null when unavailable.
 A baseline prediction may still accompany a valid measured spectrum.
 
-Features use RMS = sqrt(sum(x²)/N), peak = max(abs(x)), crest = peak/RMS or zero at RMS zero.
-Current acceleration units are **g, provisional**, from raw X-axis int16/16384. No gravity/DC removal
-is applied. Synthetic waveforms are test inputs and require TH5 calibration before model validation.
+Features use mean-centered Welford online statistics in `firmware/features.cpp`:
+`rms = sqrt(sum((x - mean)²)/N)`, `peak = max(max(x) - mean, mean - min(x))`, and
+`crest = peak/RMS` (zero at RMS zero), removing DC/gravity offset per window.
+Acceleration units are **g**, scaled from raw X-axis `int16` at **±4 g (`8,192` LSB/g, `rawX / 8192.0f`)**.
+Synthetic waveforms use quantized 25 Hz / 50 Hz components plus sparse transients aligned to TH5 training feature scales.
 Crest and measured-rate consistency use relative tolerance 1e-4 and absolute tolerance 1e-6;
 peak/RMS ordering permits 1e-6 rounding tolerance.
 
@@ -74,7 +76,7 @@ it is separate from a completed measurement. Failed IMU configuration stays a fa
 
 Last Will contains only version, boot ID, and `connection="offline"`. An old boot's Will cannot
 mark the current boot offline. Online status is sent on connect, mode/health/clock changes, and
-at 15-second intervals. Live presence becomes stale after 45 seconds without a fresh status or
+at 5-second intervals (`STATUS_HEARTBEAT_MS = 5000`). Live presence becomes stale after 45 seconds without a fresh status or
 unique telemetry window. Cached retained online status never establishes freshness. Backend
 startup/reconnect invalidates previous live observations until a fresh message arrives.
 

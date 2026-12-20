@@ -4,7 +4,6 @@
 # Dat: acquisition, simulation, hardware, and firmware tests.
 /firmware/ @nguyenngac214
 /docs/hardware.md @nguyenngac214
-/docs/ai/dat.md @nguyenngac214
 /tests/test_firmware.py @nguyenngac214
 /tests/features_test.cpp @nguyenngac214
 /tests/sampling_test.cpp @nguyenngac214
@@ -18,7 +17,6 @@
 /firmware/model.c @GreeenyB
 /tests/model_test.c @GreeenyB
 /docs/ml.md @GreeenyB
-/docs/ai/nhat.md @GreeenyB
 /deliverables/measurements/ml-pre-th5-synthetic/ @GreeenyB
 /deliverables/measurements/th5-model/ @GreeenyB
 /deliverables/measurements/th5-fft/ @GreeenyB

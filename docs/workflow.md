@@ -46,7 +46,6 @@ actual human authors. Each member must explain and modify their submitted work d
 
 ## Shared documents and artifacts
 
-Record verified progress in `STATE.md` and AI assistance in the member logs under `docs/ai/`.
 Put subsystem details in the owning specification and use the README for entry points and verified results.
 
 Track source, cleared-output notebooks, safe dataset manifests, small CSV measurements, and final
@@ -71,6 +70,6 @@ node scripts/check_dashboard.js
 
 The setup script writes only project-local `.tools/`. Host protocol tests use its ArduinoJson headers;
 set `ARDUINOJSON_INCLUDE` if you install the library elsewhere. Original-workbook verification is
-optional on public clones; scoped-document/routing/AGENTS line-limit checks always run.
+optional on public clones; scoped-document and routing checks always run.
 
 Run the separate ML suite with the environment and commands in the [ML guide](../ml/README.md).
