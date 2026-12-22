@@ -25,7 +25,7 @@ Các chỉ số báo cáo gồm ma trận nhầm lẫn theo thứ tự `normal /
 - Thứ tự tham số và ép kiểu `float32` giữ đồng nhất tuyệt đối với `scikit-learn`.
 - Ngưỡng chia nút xuất đủ 17 chữ số thập phân có nghĩa (`double`) và bảo toàn nhánh `<=` cùng ánh xạ tường minh từ `tree.classes_` sang mã lớp C (`0`, `1`, `2`).
 - Bộ đối chiếu `ml/export_tree.py` hỗ trợ kiểm tra trực tiếp trên máy trạm (`.so` trên POSIX, `.dll` trên Windows kèm giải phóng bằng `FreeLibrary`), kiểm tra toàn bộ tập kiểm tra cùng các điểm dò `float32` sát hai phía của mọi ngưỡng nút chia. Tùy chọn `prune_identical_leaves=True` cho phép gộp lá trùng nhãn; mặc định `False` bảo toàn cấu trúc nút 1–1 khớp SHA-256 với `ml/generated/`.
-- Đối chiếu trên ESP32 thật/mô phỏng (`ml/esp32_parity.py`) đã đạt tỷ lệ khớp **100%** giữa C và Python trên cả QEMU ESP32 (`7 797 / 7 797` cho cây cơ sở, `7 794 / 7 794` cho cây FFT) và Wokwi (`12 188 / 12 188` và `6 018 / 6 018`).
+- Đối chiếu trên ESP32 thật/mô phỏng (`ml/esp32_parity.py`) đã đạt tỷ lệ khớp **100%** giữa C và Python trên các bộ vector kiểm thử ở cả QEMU ESP32 (`7 797 / 7 797` cho cây cơ sở, `7 794 / 7 794` cho cây FFT) và Wokwi (`12 188 / 12 188` và `6 018 / 6 018`).
 
 ## Môi trường và lệnh tái lập
 

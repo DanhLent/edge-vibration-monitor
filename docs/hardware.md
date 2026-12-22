@@ -24,7 +24,7 @@ Sơ đồ mạch Wokwi lưu tại `firmware/diagram.json` (đồng bộ trực t
 
 ## Chế độ phát MQTT và cấu hình biên dịch
 
-Mặc định (`EVM_PUBLISH_MODE=0`, chế độ Event): phát cửa sổ đầu tiên sau khi kết nối, phát ngay khi nhãn dự đoán thay đổi và gửi bản tin nhắc định kỳ mỗi 60 giây thiết bị (`FEATURE_HEARTBEAT_MS = 60000`). Bản tin `/status` phát độc lập với chu kỳ 5 giây (`STATUS_HEARTBEAT_MS = 5000`) và MQTT keepalive 20 giây. Đồng hồ SNTP tự khởi chạy sau khi kết nối Wi-Fi với 3 máy chủ NTP dự phòng.
+Mặc định (`EVM_PUBLISH_MODE=0`, chế độ Event): phát cửa sổ đầu tiên sau khi kết nối, phát ngay khi nhãn dự đoán thay đổi và gửi bản tin nhắc định kỳ mỗi 60 giây theo đồng hồ thiết bị (`FEATURE_HEARTBEAT_MS = 60000`). Bản tin `/status` phát độc lập với chu kỳ 5 giây (`STATUS_HEARTBEAT_MS = 5000`) và MQTT keepalive 20 giây. Đồng hồ SNTP tự khởi chạy sau khi kết nối Wi-Fi với 3 máy chủ NTP dự phòng.
 
 Các macro cấu hình trong `firmware/config.h` (có thể ghi đè cục bộ bằng tệp `config.local.h` không theo dõi trên Git, dựa theo `config.local.h.example`):
 - `EVM_PUBLISH_MODE`: `0` (sự kiện — mặc định), `1` (định kỳ 1 s), `2` (gửi mẫu thô — chỉ dùng cho thử nghiệm đối chứng lưu lượng; chia 1 000 mẫu `int16` little-endian thành 4 lô 250 mẫu, mỗi gói 517 byte gồm 8 B `boot_id` + 4 B `window_id` + 4 B `uptime_ms` + 1 B chỉ số lô + 500 B mẫu).
@@ -37,9 +37,9 @@ Thuật toán FFT hỗn hợp cơ số 2/5 trên đúng `1 000` mẫu (`firmware
 
 Trên đường đo vật lý, tác vụ lấy mẫu giữ nguyên giá trị `int16_t` gốc (`rawX`) để tránh tràn số khi quy đổi ở `+4 g`, chỉ bàn giao sang bộ đệm đôi cho khối FFT khi cửa sổ đủ `1 000` mẫu, thời lượng nằm trong `1,000–1,002 s`, không phát sinh thêm `missed_samples` và không có khoảng cách giữa hai mẫu vượt quá `1,5 ms`. Nếu khung không đạt điều kiện, hệ thống giữ lại dự đoán từ cây cơ sở RMS/đỉnh (`applyBaselinePrediction()`) và đặt `spectrum = null`.
 
-Kiểm tra sai số phổ với NumPy nằm tại `tests/fft/replay.py` (kết quả QEMU lưu ở [raw-feature-parity.json](../deliverables/measurements/wokwi-fft/raw-feature-parity.json)); phép đo định thời 1 kHz cô lập nằm tại `tests/fft/timer_benchmark.ino`.
+Kiểm tra sai số phổ với NumPy nằm tại `tests/fft/replay.py` (kết quả QEMU lưu ở [raw-feature-parity.json](../deliverables/measurements/wokwi-fft/raw-feature-parity.json)); phép đo định thời 1 kHz chạy độc lập không đọc I2C nằm tại `tests/fft/timer_benchmark.ino`.
 
 ## Triển khai trên Wokwi và phần cứng thật
 
-- **Wokwi:** Dự án công khai tại https://wokwi.com/projects/483913758919446529 đã nạp đủ 17 tệp từ `firmware/` cùng hai cây C đã huấn luyện từ `ml/generated/{model.c,fft_model.c}`.
+- **Wokwi:** Dự án công khai tại https://wokwi.com/projects/483913758919446529 đã nạp đủ 17 tệp từ `firmware/` cùng hai cây C đã huấn luyện từ `ml/generated/{model.c,fft_model.c}`. Để tự xuất thư mục sketch 17 tệp đã tích hợp sẵn hai mô hình này, chạy `.venv/bin/python scripts/check_firmware.py --with-trained-models --export-sketch artifacts/wokwi-sketch --skip-compile`.
 - **Kit phần cứng thật:** Sao chép `firmware/config.local.h.example` thành `firmware/config.local.h`, khai báo Wi-Fi/broker và đặt `EVM_USE_SYNTHETIC=false`, sau đó biên dịch lại. Hiệu năng thực tế trên động cơ vật lý và mức tiêu thụ năng lượng cần được đo kiểm riêng so với môi trường mô phỏng.
