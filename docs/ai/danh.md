@@ -1,29 +1,19 @@
-# Danh — AI assistance
+# Nhật ký AI – Lê Nguyễn Thành Danh
 
-## 2026-11-21 — E2 bootstrap
+## 21/11/2026 – Tích hợp hệ thống
 
-AI assisted firmware sampling and protocol extraction, the unavailable-model C stub, MQTT validation,
-storage, command retries, dashboard readiness, regression checks, CI, and documentation. The
-networking and backend foundations came from Danh’s TH4 submission. Verification covered host C/C++,
-local MQTT with a software peer, dashboard checks, and ESP32 compilation.
+AI hỗ trợ xây dựng mã thu mẫu, mô hình C khung chờ, giao tiếp MQTT, lưu trữ, gửi lại lệnh, giao diện web, kiểm thử hồi quy, CI và tài liệu. Kiểm chứng bằng kiểm thử C/C++ trên máy tính, MQTT cục bộ với thiết bị mô phỏng, kiểm tra dashboard và biên dịch ESP32.
 
-## 2026-11-22 — Backend and MQTT verification tooling
+## 22/11/2026 – Đo đạc truyền thông
 
-AI assisted the Wokwi CLI capture runner, CSV exports, and regression tests. The tooling reused TH3
-capture patterns and the TH4 command correlation model. The measurements cover sampling cadence,
-round-trip acknowledgment latency, and received payload bytes. The first run recorded one successful
-command before the CLI connection ended. The second verified ten commands across all three modes
-using one-second holds. [Capture PR](https://github.com/DanhLent/edge-vibration-monitor/pull/2) and
-[provisional results](../../deliverables/README.md).
+AI hỗ trợ công cụ thu dữ liệu Wokwi CLI, xuất CSV và kiểm thử hồi quy. Các phép đo gồm chu kỳ lấy mẫu, độ trễ xác nhận lệnh và lượng payload nhận được. Lượt đầu ghi nhận một lệnh thành công trước khi kết nối CLI kết thúc; lượt tiếp theo kiểm chứng mười lệnh trên ba chế độ với thời gian giữ một giây.
 
-## 2026-11-27 — TH5 and FFT integration
+## 27/11/2026 – Tích hợp mô hình và FFT
 
-AI assisted TH5 data inspection, the reference model and C export, FFT firmware, Wokwi capture tooling,
-and dashboard and evidence review. Danh authored the reference work used in the matched traffic
-and control measurements. [TH5 baseline](../../deliverables/measurements/th5-model/README.md) and
-[FFT integration](../../deliverables/measurements/wokwi-fft/README.md).
+AI hỗ trợ khảo sát dữ liệu, xây dựng mô hình tham chiếu, xuất mã C, hiện thực FFT trên firmware, công cụ đo Wokwi và rà soát kết quả. Các lượt đo tham chiếu do Danh thực hiện được sử dụng trong đánh giá lưu lượng và điều khiển.
 
-## 2026-11-29 — Public repository cleanup
+## 29/11/2026 – Hoàn thiện repository
 
-AI assisted the ownership correction, workbook roster redaction, documentation refresh, and evidence
-deduplication. Verification covers the project and ML tests, dashboard checks, and ESP32 compilation.
+AI hỗ trợ rà soát thông tin đóng góp, loại bỏ dữ liệu cá nhân không cần công khai, cập nhật tài liệu và hợp nhất minh chứng trùng lặp. Kiểm chứng bằng các bộ test dự án và học máy, kiểm tra dashboard và biên dịch ESP32.
+
+Tài liệu: [mô hình cơ sở](../../deliverables/measurements/th5-model/README.md), [tích hợp FFT](../../deliverables/measurements/wokwi-fft/README.md), [kết quả kiểm chứng](../../deliverables/README.md).
