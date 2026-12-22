@@ -10,7 +10,7 @@ Ghi nhận ngày 27/11/2026 trên cùng mạch ESP32, lưới lấy mẫu trục
 
 Chuẩn hóa theo thời lượng thiết bị cho tỷ lệ giảm **`37,79×`** từ mẫu thô sang sự kiện (**giảm `97,35%`** payload). Bên nhận sự kiện thu được đúng lần chuyển sang `imbalance`, lần chuyển sang `loose` và bản tin nhắc lại `loose` sau đúng `60 s` thiết bị. Phiên gửi thô nhận được `324` lô mẫu phân biệt. Tổng số đã gồm `status`, `cmd`, `ack` nhưng loại trừ gói phát lại do retain và phần tiêu đề giao thức. Số liệu phản ánh kết quả chạy mô phỏng trên Wokwi.
 
-[CSV kết quả](traffic.csv) · [Raw](raw.json) · [Định kỳ](periodic.json) · [Sự kiện](event.json)
+[CSV kết quả](traffic.csv) | [Raw](raw.json) | [Định kỳ](periodic.json) | [Sự kiện](event.json)
 
 Phiên kiểm tra mạch riêng [circuit.json](circuit.json) sử dụng nút bấm ảo đã ghi nhận `61` cửa sổ hợp lệ liên tiếp cho mỗi chế độ trong `60,093 s`, `60,000 s` và `60,000 s` thiết bị. Chi tiết mẫu và dự đoán C nằm trong [circuit-windows.csv](circuit-windows.csv). Phép đo trên lưới mẫu giả lập và phép đo trên kit vật lý là hai nhóm dữ liệu độc lập.
 
