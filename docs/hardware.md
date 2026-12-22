@@ -41,5 +41,5 @@ Kiểm tra sai số phổ với NumPy nằm tại `tests/fft/replay.py` (kết q
 
 ## Triển khai trên Wokwi và phần cứng thật
 
-- **Wokwi:** Dự án công khai tại https://wokwi.com/projects/483913758919446529 đã nạp đủ 17 tệp từ `firmware/` cùng hai cây C đã huấn luyện từ `ml/generated/{model.c,fft_model.c}`.
+- **Wokwi:** Dự án công khai tại https://wokwi.com/projects/483913758919446529 đã nạp đủ 17 tệp từ `firmware/` cùng hai cây C đã huấn luyện từ `ml/generated/{model.c,fft_model.c}`. Để tự xuất thư mục sketch 17 tệp đã tích hợp sẵn hai mô hình này, chạy `.venv/bin/python scripts/check_firmware.py --with-trained-models --export-sketch artifacts/wokwi-sketch --skip-compile`.
 - **Kit phần cứng thật:** Sao chép `firmware/config.local.h.example` thành `firmware/config.local.h`, khai báo Wi-Fi/broker và đặt `EVM_USE_SYNTHETIC=false`, sau đó biên dịch lại. Hiệu năng thực tế trên động cơ vật lý và mức tiêu thụ năng lượng cần được đo kiểm riêng so với môi trường mô phỏng.
