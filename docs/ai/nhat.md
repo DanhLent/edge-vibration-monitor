@@ -1,19 +1,15 @@
-# Nhat — AI assistance
+# Nhật ký AI – Trần Minh Nhật
 
-## 2026-11-29 — ML/FFT review, host parity, and notebook
+## 29/11/2026 – Huấn luyện và kiểm chứng mô hình
 
-Nhat reviewed Danh’s AI-assisted TH5 training and evaluation reference, including the depth-three
-RMS/peak baseline, FFT features, C export, and locked evaluation splits. Nhat retained the original
-C export hashes and extended the pipeline and notebook with AI assistance.
+Rà soát quy trình huấn luyện tham chiếu của Danh, gồm cây RMS/đỉnh độ sâu 3, đặc trưng FFT, xuất mã C và các tập dữ liệu đánh giá cố định. AI hỗ trợ mở rộng quy trình và notebook:
 
-- Added Windows DLL compilation and cleanup, explicit parity-source metadata, and optional pruning
-  of identical-class leaves in the C exporter.
-- Added class weighting for sensitivity checks and tests for the export and training changes.
-- Expanded the cleared training notebook with feature drift, class weighting, FFT comparison,
-  and export checks.
+- Bổ sung biên dịch DLL trên Windows, dọn tệp tạm và thông tin nguồn của phép đối chiếu dự đoán.
+- Bổ sung tùy chọn cắt gọn các lá cùng lớp trong quá trình xuất mã C và trọng số lớp để khảo sát độ nhạy.
+- Mở rộng kiểm thử và notebook với phân tích biến động đặc trưng, so sánh FFT và kiểm tra mã xuất.
 
-Nhat verified 11 ML tests, synthetic host C/Python parity, and notebook formatting. The published
-TH5, QEMU, and Wokwi measurements and model exports came from Danh’s reference runs.
-Nhat’s replay against the official private archive is pending.
-[ML contribution](https://github.com/DanhLent/edge-vibration-monitor/pull/8) and
-[training notebook](../../ml/training.ipynb).
+Đã kiểm chứng 11 bài test học máy, đối chiếu C/Python trên dữ liệu tổng hợp và định dạng notebook. Mã C xuất ban đầu được giữ nguyên mã băm.
+
+Tại thời điểm ghi nhật ký, số liệu đánh giá trên bộ dữ liệu gốc, QEMU và Wokwi cùng các mô hình công bố vẫn lấy từ lượt chạy tham chiếu của Danh. Việc chạy lại trên bộ dữ liệu gốc chưa được thực hiện bởi Nhật.
+
+Tài liệu: [notebook huấn luyện](../../ml/training.ipynb), [đóng góp vào quy trình học máy](https://github.com/DanhLent/edge-vibration-monitor/pull/8).
