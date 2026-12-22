@@ -7,20 +7,53 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TRAINED_MODELS = ("model.c", "fft_model.c")
+IGNORED_FILES = {"config.local.h.example", "config.local.h"}
+
+
+def validate_export_destination(destination: Path) -> Path:
+    if not str(destination).strip():
+        raise ValueError("Export destination path must not be empty.")
+    if destination.is_symlink():
+        raise ValueError(f"Refusing to export into a symlink: {destination}")
+
+    resolved = destination.resolve()
+    repo_root = ROOT.resolve()
+    firmware_dir = (ROOT / "firmware").resolve()
+    generated_dir = (ROOT / "ml" / "generated").resolve()
+
+    if resolved == resolved.parent:
+        raise ValueError(f"Refusing to export into filesystem root: {destination}")
+    if resolved == repo_root or resolved in repo_root.parents:
+        raise ValueError(f"Refusing to export into repository root or its parent: {destination}")
+    if resolved == firmware_dir or firmware_dir in resolved.parents:
+        raise ValueError(f"Refusing to export into source firmware directory: {destination}")
+    if resolved == generated_dir or generated_dir in resolved.parents:
+        raise ValueError(f"Refusing to export into generated models directory: {destination}")
+
+    if destination.exists():
+        if not destination.is_dir():
+            raise ValueError(f"Export destination exists and is not a directory: {destination}")
+        if any(destination.iterdir()):
+            raise ValueError(
+                f"Export destination is not empty: {destination}. "
+                "Provide a new or empty directory to avoid overwriting existing files."
+            )
+    return destination
 
 
 def stage_sketch(destination: Path, *, with_trained_models: bool) -> Path:
-    if destination.exists():
-        shutil.rmtree(destination)
+    target = validate_export_destination(destination)
+    target.mkdir(parents=True, exist_ok=True)
     shutil.copytree(
         ROOT / "firmware",
-        destination,
-        ignore=shutil.ignore_patterns("config.local.h.example", "config.local.h"),
+        target,
+        ignore=shutil.ignore_patterns(*sorted(IGNORED_FILES)),
+        dirs_exist_ok=True,
     )
     if with_trained_models:
         for name in TRAINED_MODELS:
-            shutil.copy2(ROOT / "ml" / "generated" / name, destination / name)
-    return destination
+            shutil.copy2(ROOT / "ml" / "generated" / name, target / name)
+    return target
 
 
 def main():
@@ -67,7 +100,10 @@ def main():
         subprocess.run(command, check=True)
 
     if args.export_sketch:
-        sketch = stage_sketch(args.export_sketch, with_trained_models=args.with_trained_models)
+        try:
+            sketch = stage_sketch(args.export_sketch, with_trained_models=args.with_trained_models)
+        except ValueError as exc:
+            raise SystemExit(str(exc))
         if not args.skip_compile:
             run_build(sketch)
         return

@@ -58,7 +58,7 @@ Biến môi trường tùy chọn: `MQTT_HOST` (mặc định `test.mosquitto.or
 
 2. **Chạy trên Wokwi hoặc biên dịch firmware cục bộ với hai mô hình đã huấn luyện:**
    - Cách nhanh nhất: mở trực tiếp dự án công khai tại https://wokwi.com/projects/483913758919446529 (đã nạp đủ 17 tệp và tích hợp sẵn `model.c`/`fft_model.c` từ `ml/generated/`).
-   - Tự xuất thư mục sketch 17 tệp đầy đủ mô hình đã huấn luyện (bỏ `config.local.h*`) để tải lên Wokwi mới hoặc mở bằng Arduino IDE:
+   - Tự xuất thư mục sketch 17 tệp đầy đủ mô hình đã huấn luyện (bỏ `config.local.h*`) vào một thư mục mới hoặc rỗng (script từ chối thư mục đã có dữ liệu để tránh ghi đè):
 
 ```bash
 .venv/bin/python scripts/check_firmware.py --with-trained-models --export-sketch artifacts/wokwi-sketch --skip-compile
